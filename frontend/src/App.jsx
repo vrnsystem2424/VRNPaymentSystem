@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   BrowserRouter as Router,
@@ -18,17 +17,18 @@ import Form from "./components/Payment/Form";
 import Approvel1 from "./components/OfficeExpenses/Approvel1";
 import BillEntry from "./components/OfficeExpenses/BillEntry";
 import ExpensesPayemnt from "./components/OfficeExpenses/ExpensesPayemnt";
-import OfficeForm from './components/OfficeExpenses/OfficeForm';
+import OfficeForm from "./components/OfficeExpenses/OfficeForm";
 import BankChargesInterestForm from "./components/Payment/BankChargesInterestForm";
 import AdvanceForm from "./components/OfficeExpenses/AdvanceForm";
-////// Posseion CP
 
+// ✅ FIXED: "./" use karo, "../../" nahi
+import SocialMedia from "./components/OfficeExpenses/SocialMedia";
+
+////// Posseion CP
 import Agreement from "./components/Posseion/Agreement";
 import Registry from "./components/Posseion/Registry";
 import ChannelPartnerPayment from "./components/Posseion/ChannelPartnerPayment";
 import PossessionEntry from "./components/Posseion/PossessionEntry";
-
-
 
 const ProtectedRoute = ({ children }) => {
   const { token } = useSelector((state) => state.auth);
@@ -42,7 +42,7 @@ function App() {
         {/* Login Page */}
         <Route path="/" element={<Login />} />
 
-        {/* ✅ OfficeForm - Login ke bina accessible (dashboard ke bahar) */}
+        {/* OfficeForm - Login ke bina accessible */}
         <Route path="/OfficeForm" element={<OfficeForm />} />
 
         {/* Protected Dashboard with Nested Routes */}
@@ -58,28 +58,23 @@ function App() {
           <Route path="SchedulePayment" element={<SchedulePayment />} />
           <Route path="reconciliation" element={<Reconciliation />} />
           <Route path="actual-payment-in" element={<Actual_Payment_in />} />
-          <Route
-            path="transfer-bank-to-bank"
-            element={<Transfer_bank_To_bank />}
-          />
-             <Route path='bankchargesinterest' element={<BankChargesInterestForm/>}/>
+          <Route path="transfer-bank-to-bank" element={<Transfer_bank_To_bank />} />
+          <Route path="bankchargesinterest" element={<BankChargesInterestForm />} />
           <Route path="form" element={<Form />} />
           <Route path="Approvel1" element={<Approvel1 />} />
           <Route path="BillEntry" element={<BillEntry />} />
           <Route path="ExpensesPayment" element={<ExpensesPayemnt />} />
-
-          {/* ✅ Dashboard ke andar bhi rakhna ho to */}
           <Route path="OfficeForm" element={<OfficeForm />} />
           <Route path="AdvanceForm" element={<AdvanceForm />} />
 
+          {/* ✅ Social Media Route */}
+          <Route path="SocialMedia" element={<SocialMedia />} />
 
-        ////////  Posseion CP Section  //////
-
-        <Route path="agreement" element={<Agreement/>}/>
-        <Route path="registry" element={<Registry/>}/>
-        <Route path="possession-entry" element={<PossessionEntry/>}/>
-        <Route path="channel-partner-payment" element={<ChannelPartnerPayment/>}/>
-
+          {/* Posseion CP Section */}
+          <Route path="agreement" element={<Agreement />} />
+          <Route path="registry" element={<Registry />} />
+          <Route path="possession-entry" element={<PossessionEntry />} />
+          <Route path="channel-partner-payment" element={<ChannelPartnerPayment />} />
         </Route>
 
         {/* Catch all */}

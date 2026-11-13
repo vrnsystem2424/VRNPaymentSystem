@@ -128,6 +128,7 @@ const Actual_Bank_In = require('./controllers/Payment/Actual_Bank_In');
 const Bank_to_bank_transfer = require('./controllers/Payment/bank_to_bank_Transfer');
 const officeForm = require('./controllers/OfficeExpenses/OfficeForm');
 const interestCharges = require('./controllers/Payment/Interest _Charges_Form');
+const socialMediaRoutes = require('./controllers/OfficeExpenses/SocialMedia');
 
 /////// Unit Possession ///////
 const Aggrement = require('./controllers/UnitPosseion/Aggrement');
@@ -192,6 +193,7 @@ app.use('/api/office', BillEntry);
 app.use('/api/office', paymentOfficeExpenses);
 app.use('/api/office', officeForm);
 app.use('/api/office', AdvanceForm);
+app.use('/api/social-media', socialMediaRoutes);
 
 app.use('/api/payment', SchedulePayment);
 app.use('/api/payment', PaymentReconcilition);

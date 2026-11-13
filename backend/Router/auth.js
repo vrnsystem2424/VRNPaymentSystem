@@ -12,7 +12,8 @@ const ALLOWED_USER_TYPES = [
   'ACCOUNTS',
   'PAYMENT',
   'VRN',
-  'SUMMARY'
+  'SUMMARY',
+  'SOCIALMEDIA', 
 ];
 
 // Login Route

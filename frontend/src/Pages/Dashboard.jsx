@@ -1,7 +1,18 @@
 
-// // Dashboard.jsx
+
+
 // import React, { useState, useEffect, useRef } from "react";
-// import { BarChart3, DollarSign, LogOut, Menu, X, ChevronDown, Building2, KeyRound } from "lucide-react";
+// import {
+//   BarChart3,
+//   DollarSign,
+//   LogOut,
+//   Menu,
+//   X,
+//   ChevronDown,
+//   Building2,
+//   KeyRound,
+//   Share2,            // ✅ NEW - Social Media Icon
+// } from "lucide-react";
 // import { useNavigate, useLocation, Outlet } from "react-router-dom";
 // import { useSelector, useDispatch } from "react-redux";
 // import { logout } from "../features/Auth/LoginSlice";
@@ -32,17 +43,12 @@
 //   const isAccounts = currentUserType === "ACCOUNTS";
 //   const isFinance = currentUserType === "PAYMENT";
 //   const isVRN = currentUserType === "VRN";
+//   const isSummaryUser = currentUserType === "SUMMARY";
 
-//   // Summary
-//   const canSeeSummary = isAdmin || isVRN;
-
-//   // Payment Dropdown
+//   const canSeeSummary = isAdmin || isVRN || isSummaryUser;
 //   const canSeePayment = isAdmin || isCRM || isAccounts || isFinance || isVRN;
-
-//   // Office Dropdown
 //   const canSeeOffice = isAdmin || isAccounts || isFinance || isVRN;
 
-//   // Individual Menu Items Permissions
 //   const canSeeSchedulePayment = isAdmin || isCRM || isAccounts || isFinance || isVRN;
 //   const canSeeReconciliation = isAdmin || isFinance || isAccounts;
 //   const canSeeActualPaymentIn = isAdmin || isFinance || isAccounts;
@@ -53,30 +59,28 @@
 //   const canSeeApprovel = isAdmin || isVRN;
 //   const canSeeBillEntry = isAdmin || isAccounts || isFinance;
 //   const canSeeExpensesPayment = isAdmin || isAccounts || isFinance;
-
-//   // ✅ NEW - Advance Form Permission
 //   const canSeeAdvanceForm = isAdmin || isAccounts || isFinance || isVRN;
 
-//   // Possession Permissions
+//   // ✅ NEW - Social Media Permission
+//   const canSeeSocialMedia = isAdmin || isAccounts || isFinance || isVRN;
+
 //   const canSeePossession = isAdmin || isCRM;
 //   const canSeeAgreement = isAdmin || isCRM;
 //   const canSeeRegistry = isAdmin || isCRM;
 //   const canSeePossessionEntry = isAdmin || isCRM;
 //   const canSeeChannelPartnerPayment = isAdmin || isCRM;
 
-//   // Active state for highlighting
 //   const [isSummarySelected, setIsSummarySelected] = useState(false);
 //   const [isPaymentSelected, setIsPaymentSelected] = useState(false);
 //   const [isOfficeSelected, setIsOfficeSelected] = useState(false);
 //   const [isPossessionSelected, setIsPossessionSelected] = useState(false);
 
-//   // Redirect Logic on Dashboard load
+//   // Redirect Logic
 //   useEffect(() => {
 //     if (!token) {
 //       navigate("/");
 //       return;
 //     }
-
 //     if (location.pathname === "/dashboard" || location.pathname === "/dashboard/") {
 //       if (canSeeSummary) {
 //         navigate("/dashboard/summary", { replace: true });
@@ -107,12 +111,13 @@
 //       path.startsWith("/dashboard/bankchargesinterest")
 //     );
 
-//     // ✅ AdvanceForm bhi office mein add kiya
+//     // ✅ UPDATED - Added SocialMedia path
 //     setIsOfficeSelected(
 //       path.startsWith("/dashboard/Approvel1") ||
 //       path.startsWith("/dashboard/BillEntry") ||
 //       path.startsWith("/dashboard/ExpensesPayment") ||
-//       path.startsWith("/dashboard/AdvanceForm")
+//       path.startsWith("/dashboard/AdvanceForm") ||
+//       path.startsWith("/dashboard/SocialMedia")
 //     );
 
 //     setIsPossessionSelected(
@@ -123,7 +128,7 @@
 //     );
 //   }, [location.pathname]);
 
-//   // Click outside to close dropdowns
+//   // Click outside
 //   useEffect(() => {
 //     const handleClickOutside = (event) => {
 //       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -214,12 +219,19 @@
 //     navigate("/dashboard/ExpensesPayment");
 //   };
 
-//   // ✅ NEW - Advance Form Navigation
 //   const goToAdvanceForm = () => {
 //     setIsMobileMenuOpen(false);
 //     setIsOfficeDropdownOpen(false);
 //     setIsMobileOfficeDropdownOpen(false);
 //     navigate("/dashboard/AdvanceForm");
+//   };
+
+//   // ✅ NEW - Social Media Navigation
+//   const goToSocialMedia = () => {
+//     setIsMobileMenuOpen(false);
+//     setIsOfficeDropdownOpen(false);
+//     setIsMobileOfficeDropdownOpen(false);
+//     navigate("/dashboard/SocialMedia");
 //   };
 
 //   const goToAgreement = () => {
@@ -364,14 +376,22 @@
 //                           Expenses Payment
 //                         </button>
 //                       )}
-
-//                       {/* ✅ NEW - Advance Form - Desktop */}
 //                       {canSeeAdvanceForm && (
 //                         <button
 //                           onClick={goToAdvanceForm}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium"
+//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
 //                         >
 //                           Advance Form
+//                         </button>
+//                       )}
+//                       {/* ✅ NEW - Social Media Desktop */}
+//                       {canSeeSocialMedia && (
+//                         <button
+//                           onClick={goToSocialMedia}
+//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-2"
+//                         >
+//                           <Share2 size={15} />
+//                           Social Media
 //                         </button>
 //                       )}
 //                     </div>
@@ -401,34 +421,22 @@
 //                   {isPossessionDropdownOpen && (
 //                     <div className="absolute top-full mt-2 right-0 w-64 bg-gray-900 rounded-lg shadow-2xl border border-gray-700 overflow-hidden z-50">
 //                       {canSeeAgreement && (
-//                         <button
-//                           onClick={goToAgreement}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToAgreement} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Agreement
 //                         </button>
 //                       )}
 //                       {canSeeRegistry && (
-//                         <button
-//                           onClick={goToRegistry}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToRegistry} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Registry
 //                         </button>
 //                       )}
 //                       {canSeePossessionEntry && (
-//                         <button
-//                           onClick={goToPossessionEntry}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToPossessionEntry} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Possession
 //                         </button>
 //                       )}
 //                       {canSeeChannelPartnerPayment && (
-//                         <button
-//                           onClick={goToChannelPartnerPayment}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium"
-//                         >
+//                         <button onClick={goToChannelPartnerPayment} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium">
 //                           Channel Partner Payment
 //                         </button>
 //                       )}
@@ -459,50 +467,32 @@
 //                   {isPaymentDropdownOpen && (
 //                     <div className="absolute top-full mt-2 right-0 w-56 bg-gray-900 rounded-lg shadow-2xl border border-gray-700 overflow-hidden z-50">
 //                       {canSeeSchedulePayment && (
-//                         <button
-//                           onClick={goToSchedulePayment}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToSchedulePayment} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Schedule Payment
 //                         </button>
 //                       )}
 //                       {canSeeReconciliation && (
-//                         <button
-//                           onClick={goToReconciliation}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToReconciliation} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Reconciliation
 //                         </button>
 //                       )}
 //                       {canSeeActualPaymentIn && (
-//                         <button
-//                           onClick={goToActualPaymentIn}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToActualPaymentIn} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Actual Payment In
 //                         </button>
 //                       )}
 //                       {canSeeTransferBankToBank && (
-//                         <button
-//                           onClick={goToTransferBankToBank}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToTransferBankToBank} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Transfer Bank To Bank
 //                         </button>
 //                       )}
 //                       {canSeePaymentForm && (
-//                         <button
-//                           onClick={goToPaymentForm}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-//                         >
+//                         <button onClick={goToPaymentForm} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
 //                           Payment Form
 //                         </button>
 //                       )}
 //                       {canSeeBankChargesInterest && (
-//                         <button
-//                           onClick={goToBankChargesInterest}
-//                           className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium"
-//                         >
+//                         <button onClick={goToBankChargesInterest} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium">
 //                           Bank Charges & Interest
 //                         </button>
 //                       )}
@@ -554,6 +544,7 @@
 //               </div>
 
 //               <div className="flex-1 p-5 space-y-4 overflow-y-auto">
+//                 {/* Summary Mobile */}
 //                 {canSeeSummary && (
 //                   <button
 //                     onClick={goToSummary}
@@ -592,37 +583,33 @@
 //                     {isMobileOfficeDropdownOpen && (
 //                       <div className="mt-2 ml-4 space-y-2">
 //                         {canSeeApprovel && (
-//                           <button
-//                             onClick={goToApprovel}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToApprovel} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Approval
 //                           </button>
 //                         )}
 //                         {canSeeBillEntry && (
-//                           <button
-//                             onClick={goToBillEntry}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToBillEntry} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Bill Entry
 //                           </button>
 //                         )}
 //                         {canSeeExpensesPayment && (
-//                           <button
-//                             onClick={goToExpensesPayment}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToExpensesPayment} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Expenses Payment
 //                           </button>
 //                         )}
-
-//                         {/* ✅ NEW - Advance Form - Mobile */}
 //                         {canSeeAdvanceForm && (
-//                           <button
-//                             onClick={goToAdvanceForm}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToAdvanceForm} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Advance Form
+//                           </button>
+//                         )}
+//                         {/* ✅ NEW - Social Media Mobile */}
+//                         {canSeeSocialMedia && (
+//                           <button
+//                             onClick={goToSocialMedia}
+//                             className="w-full flex items-center gap-2 text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
+//                           >
+//                             <Share2 size={16} />
+//                             Social Media
 //                           </button>
 //                         )}
 //                       </div>
@@ -654,34 +641,22 @@
 //                     {isMobilePossessionDropdownOpen && (
 //                       <div className="mt-2 ml-4 space-y-2">
 //                         {canSeeAgreement && (
-//                           <button
-//                             onClick={goToAgreement}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToAgreement} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Agreement
 //                           </button>
 //                         )}
 //                         {canSeeRegistry && (
-//                           <button
-//                             onClick={goToRegistry}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToRegistry} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Registry
 //                           </button>
 //                         )}
 //                         {canSeePossessionEntry && (
-//                           <button
-//                             onClick={goToPossessionEntry}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToPossessionEntry} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Possession
 //                           </button>
 //                         )}
 //                         {canSeeChannelPartnerPayment && (
-//                           <button
-//                             onClick={goToChannelPartnerPayment}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToChannelPartnerPayment} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Channel Partner Payment
 //                           </button>
 //                         )}
@@ -714,50 +689,32 @@
 //                     {isMobilePaymentDropdownOpen && (
 //                       <div className="mt-2 ml-4 space-y-2">
 //                         {canSeeSchedulePayment && (
-//                           <button
-//                             onClick={goToSchedulePayment}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToSchedulePayment} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Schedule Payment
 //                           </button>
 //                         )}
 //                         {canSeeReconciliation && (
-//                           <button
-//                             onClick={goToReconciliation}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToReconciliation} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Reconciliation
 //                           </button>
 //                         )}
 //                         {canSeeActualPaymentIn && (
-//                           <button
-//                             onClick={goToActualPaymentIn}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToActualPaymentIn} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Actual Payment In
 //                           </button>
 //                         )}
 //                         {canSeeTransferBankToBank && (
-//                           <button
-//                             onClick={goToTransferBankToBank}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToTransferBankToBank} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Transfer Bank To Bank
 //                           </button>
 //                         )}
 //                         {canSeePaymentForm && (
-//                           <button
-//                             onClick={goToPaymentForm}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToPaymentForm} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Payment Form
 //                           </button>
 //                         )}
 //                         {canSeeBankChargesInterest && (
-//                           <button
-//                             onClick={goToBankChargesInterest}
-//                             className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-//                           >
+//                           <button onClick={goToBankChargesInterest} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
 //                             Bank Charges & Interest
 //                           </button>
 //                         )}
@@ -797,9 +754,18 @@
 
 
 
-// Dashboard.jsx
 import React, { useState, useEffect, useRef } from "react";
-import { BarChart3, DollarSign, LogOut, Menu, X, ChevronDown, Building2, KeyRound } from "lucide-react";
+import {
+  BarChart3,
+  DollarSign,
+  LogOut,
+  Menu,
+  X,
+  ChevronDown,
+  Building2,
+  KeyRound,
+  Share2,
+} from "lucide-react";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../features/Auth/LoginSlice";
@@ -830,18 +796,14 @@ const Dashboard = () => {
   const isAccounts = currentUserType === "ACCOUNTS";
   const isFinance = currentUserType === "PAYMENT";
   const isVRN = currentUserType === "VRN";
-  const isSummaryUser = currentUserType === "SUMMARY"; // ✅ NEW - SUMMARY User Role
+  const isSummaryUser = currentUserType === "SUMMARY";
+  const isSocialMediaOnly = currentUserType === "SOCIALMEDIA"; // ✅ NEW
 
-  // Summary (Who can see Summary)
-  const canSeeSummary = isAdmin || isVRN || isSummaryUser; // ✅ UPDATED - Added isSummaryUser
-
-  // Payment Dropdown (SUMMARY User cannot see this)
+  const canSeeSummary = isAdmin || isVRN || isSummaryUser;
   const canSeePayment = isAdmin || isCRM || isAccounts || isFinance || isVRN;
+  // ✅ Social Media only user ko bhi Office menu chahiye (sirf Social Media ke liye)
+  const canSeeOffice = isAdmin || isAccounts || isFinance || isVRN || isSocialMediaOnly;
 
-  // Office Dropdown (SUMMARY User cannot see this)
-  const canSeeOffice = isAdmin || isAccounts || isFinance || isVRN;
-
-  // Individual Menu Items Permissions
   const canSeeSchedulePayment = isAdmin || isCRM || isAccounts || isFinance || isVRN;
   const canSeeReconciliation = isAdmin || isFinance || isAccounts;
   const canSeeActualPaymentIn = isAdmin || isFinance || isAccounts;
@@ -852,32 +814,33 @@ const Dashboard = () => {
   const canSeeApprovel = isAdmin || isVRN;
   const canSeeBillEntry = isAdmin || isAccounts || isFinance;
   const canSeeExpensesPayment = isAdmin || isAccounts || isFinance;
-
-  // Advance Form Permission
   const canSeeAdvanceForm = isAdmin || isAccounts || isFinance || isVRN;
 
-  // Possession Permissions
+  // ✅ Social Media access
+  const canSeeSocialMedia =
+    isAdmin || isAccounts || isFinance || isVRN || isSocialMediaOnly;
+
   const canSeePossession = isAdmin || isCRM;
   const canSeeAgreement = isAdmin || isCRM;
   const canSeeRegistry = isAdmin || isCRM;
   const canSeePossessionEntry = isAdmin || isCRM;
   const canSeeChannelPartnerPayment = isAdmin || isCRM;
 
-  // Active state for highlighting
   const [isSummarySelected, setIsSummarySelected] = useState(false);
   const [isPaymentSelected, setIsPaymentSelected] = useState(false);
   const [isOfficeSelected, setIsOfficeSelected] = useState(false);
   const [isPossessionSelected, setIsPossessionSelected] = useState(false);
 
-  // Redirect Logic on Dashboard load
+  // ===== Redirect Logic (login ke baad default page) =====
   useEffect(() => {
     if (!token) {
       navigate("/");
       return;
     }
-
     if (location.pathname === "/dashboard" || location.pathname === "/dashboard/") {
-      if (canSeeSummary) {
+      if (isSocialMediaOnly) {
+        navigate("/dashboard/SocialMedia", { replace: true });
+      } else if (canSeeSummary) {
         navigate("/dashboard/summary", { replace: true });
       } else if (canSeePayment) {
         navigate("/dashboard/SchedulePayment", { replace: true });
@@ -889,9 +852,33 @@ const Dashboard = () => {
         navigate("/", { replace: true });
       }
     }
-  }, [token, location.pathname, navigate, canSeeSummary, canSeePayment, canSeeOffice, canSeePossession]);
+  }, [
+    token,
+    location.pathname,
+    navigate,
+    isSocialMediaOnly,
+    canSeeSummary,
+    canSeePayment,
+    canSeeOffice,
+    canSeePossession,
+  ]);
 
-  // Active menu highlight logic
+  // ===== Route Guard — SOCIALMEDIA user sirf Social Media hi khol sake =====
+  useEffect(() => {
+    if (!token || !isSocialMediaOnly) return;
+
+    const path = location.pathname;
+    const allowed =
+      path.startsWith("/dashboard/SocialMedia") ||
+      path === "/dashboard" ||
+      path === "/dashboard/";
+
+    if (!allowed) {
+      navigate("/dashboard/SocialMedia", { replace: true });
+    }
+  }, [token, isSocialMediaOnly, location.pathname, navigate]);
+
+  // ===== Active Menu Highlight =====
   useEffect(() => {
     const path = location.pathname;
 
@@ -899,29 +886,30 @@ const Dashboard = () => {
 
     setIsPaymentSelected(
       path.startsWith("/dashboard/SchedulePayment") ||
-      path.startsWith("/dashboard/Reconciliation") ||
-      path.startsWith("/dashboard/actual-payment-in") ||
-      path.startsWith("/dashboard/transfer-bank-to-bank") ||
-      path.startsWith("/dashboard/form") ||
-      path.startsWith("/dashboard/bankchargesinterest")
+        path.startsWith("/dashboard/Reconciliation") ||
+        path.startsWith("/dashboard/actual-payment-in") ||
+        path.startsWith("/dashboard/transfer-bank-to-bank") ||
+        path.startsWith("/dashboard/form") ||
+        path.startsWith("/dashboard/bankchargesinterest")
     );
 
     setIsOfficeSelected(
       path.startsWith("/dashboard/Approvel1") ||
-      path.startsWith("/dashboard/BillEntry") ||
-      path.startsWith("/dashboard/ExpensesPayment") ||
-      path.startsWith("/dashboard/AdvanceForm")
+        path.startsWith("/dashboard/BillEntry") ||
+        path.startsWith("/dashboard/ExpensesPayment") ||
+        path.startsWith("/dashboard/AdvanceForm") ||
+        path.startsWith("/dashboard/SocialMedia")
     );
 
     setIsPossessionSelected(
       path.startsWith("/dashboard/agreement") ||
-      path.startsWith("/dashboard/registry") ||
-      path.startsWith("/dashboard/possession-entry") ||
-      path.startsWith("/dashboard/channel-partner-payment")
+        path.startsWith("/dashboard/registry") ||
+        path.startsWith("/dashboard/possession-entry") ||
+        path.startsWith("/dashboard/channel-partner-payment")
     );
   }, [location.pathname]);
 
-  // Click outside to close dropdowns
+  // ===== Click Outside Close =====
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -943,7 +931,7 @@ const Dashboard = () => {
     navigate("/");
   };
 
-  // Navigation Functions
+  // ===== Navigation Functions =====
   const goToSummary = () => {
     setIsMobileMenuOpen(false);
     navigate("/dashboard/summary");
@@ -1019,6 +1007,13 @@ const Dashboard = () => {
     navigate("/dashboard/AdvanceForm");
   };
 
+  const goToSocialMedia = () => {
+    setIsMobileMenuOpen(false);
+    setIsOfficeDropdownOpen(false);
+    setIsMobileOfficeDropdownOpen(false);
+    navigate("/dashboard/SocialMedia");
+  };
+
   const goToAgreement = () => {
     setIsMobileMenuOpen(false);
     setIsPossessionDropdownOpen(false);
@@ -1047,6 +1042,7 @@ const Dashboard = () => {
     navigate("/dashboard/channel-partner-payment");
   };
 
+  // ===== Dropdown Toggles =====
   const togglePaymentDropdown = () => {
     if (!canSeePayment) return;
     setIsPaymentDropdownOpen(!isPaymentDropdownOpen);
@@ -1056,6 +1052,11 @@ const Dashboard = () => {
 
   const toggleOfficeDropdown = () => {
     if (!canSeeOffice) return;
+    // ✅ Sirf SOCIALMEDIA user: click = seedha Social Media page
+    if (isSocialMediaOnly) {
+      goToSocialMedia();
+      return;
+    }
     setIsOfficeDropdownOpen(!isOfficeDropdownOpen);
     setIsPaymentDropdownOpen(false);
     setIsPossessionDropdownOpen(false);
@@ -1085,7 +1086,7 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen w-full bg-[#1A3263] overflow-x-hidden">
-      {/* NAVBAR */}
+      {/* ===== NAVBAR ===== */}
       <nav
         className="bg-[#1A3263] border-b border-gray-800 fixed top-0 left-0 right-0 z-50"
         style={{ boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)", height: "64px" }}
@@ -1098,11 +1099,10 @@ const Dashboard = () => {
               </h1>
             </div>
 
-            {/* Desktop Menu */}
+            {/* ===== Desktop Menu ===== */}
             <div className="hidden lg:flex items-center gap-6">
-
-              {/* Summary Link (Only shown if user has permission) */}
-              {canSeeSummary && (
+              {/* Summary */}
+              {canSeeSummary && !isSocialMediaOnly && (
                 <button
                   onClick={goToSummary}
                   className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -1116,7 +1116,7 @@ const Dashboard = () => {
                 </button>
               )}
 
-              {/* Office Dropdown - Desktop */}
+              {/* Office / Social Media */}
               {canSeeOffice && (
                 <div className="relative" ref={officeDropdownRef}>
                   <button
@@ -1127,15 +1127,17 @@ const Dashboard = () => {
                         : "text-gray-300 hover:bg-gray-800"
                     }`}
                   >
-                    <Building2 size={18} />
-                    Office
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform ${isOfficeDropdownOpen ? "rotate-180" : ""}`}
-                    />
+                    {isSocialMediaOnly ? <Share2 size={18} /> : <Building2 size={18} />}
+                    {isSocialMediaOnly ? "Social Media" : "Office"}
+                    {!isSocialMediaOnly && (
+                      <ChevronDown
+                        size={16}
+                        className={`transition-transform ${isOfficeDropdownOpen ? "rotate-180" : ""}`}
+                      />
+                    )}
                   </button>
 
-                  {isOfficeDropdownOpen && (
+                  {!isSocialMediaOnly && isOfficeDropdownOpen && (
                     <div className="absolute top-full mt-2 right-0 w-56 bg-gray-900 rounded-lg shadow-2xl border border-gray-700 overflow-hidden z-50">
                       {canSeeApprovel && (
                         <button
@@ -1164,9 +1166,18 @@ const Dashboard = () => {
                       {canSeeAdvanceForm && (
                         <button
                           onClick={goToAdvanceForm}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium"
+                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
                         >
                           Advance Form
+                        </button>
+                      )}
+                      {canSeeSocialMedia && (
+                        <button
+                          onClick={goToSocialMedia}
+                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-2"
+                        >
+                          <Share2 size={15} />
+                          Social Media
                         </button>
                       )}
                     </div>
@@ -1174,8 +1185,8 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* Possession Dropdown - Desktop */}
-              {canSeePossession && (
+              {/* Possession */}
+              {canSeePossession && !isSocialMediaOnly && (
                 <div className="relative" ref={possessionDropdownRef}>
                   <button
                     onClick={togglePossessionDropdown}
@@ -1196,34 +1207,22 @@ const Dashboard = () => {
                   {isPossessionDropdownOpen && (
                     <div className="absolute top-full mt-2 right-0 w-64 bg-gray-900 rounded-lg shadow-2xl border border-gray-700 overflow-hidden z-50">
                       {canSeeAgreement && (
-                        <button
-                          onClick={goToAgreement}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToAgreement} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Agreement
                         </button>
                       )}
                       {canSeeRegistry && (
-                        <button
-                          onClick={goToRegistry}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToRegistry} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Registry
                         </button>
                       )}
                       {canSeePossessionEntry && (
-                        <button
-                          onClick={goToPossessionEntry}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToPossessionEntry} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Possession
                         </button>
                       )}
                       {canSeeChannelPartnerPayment && (
-                        <button
-                          onClick={goToChannelPartnerPayment}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium"
-                        >
+                        <button onClick={goToChannelPartnerPayment} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium">
                           Channel Partner Payment
                         </button>
                       )}
@@ -1232,8 +1231,8 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* Payment Dropdown - Desktop */}
-              {canSeePayment && (
+              {/* Payment */}
+              {canSeePayment && !isSocialMediaOnly && (
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={togglePaymentDropdown}
@@ -1254,50 +1253,32 @@ const Dashboard = () => {
                   {isPaymentDropdownOpen && (
                     <div className="absolute top-full mt-2 right-0 w-56 bg-gray-900 rounded-lg shadow-2xl border border-gray-700 overflow-hidden z-50">
                       {canSeeSchedulePayment && (
-                        <button
-                          onClick={goToSchedulePayment}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToSchedulePayment} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Schedule Payment
                         </button>
                       )}
                       {canSeeReconciliation && (
-                        <button
-                          onClick={goToReconciliation}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToReconciliation} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Reconciliation
                         </button>
                       )}
                       {canSeeActualPaymentIn && (
-                        <button
-                          onClick={goToActualPaymentIn}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToActualPaymentIn} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Actual Payment In
                         </button>
                       )}
                       {canSeeTransferBankToBank && (
-                        <button
-                          onClick={goToTransferBankToBank}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToTransferBankToBank} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Transfer Bank To Bank
                         </button>
                       )}
                       {canSeePaymentForm && (
-                        <button
-                          onClick={goToPaymentForm}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800"
-                        >
+                        <button onClick={goToPaymentForm} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium border-b border-gray-800">
                           Payment Form
                         </button>
                       )}
                       {canSeeBankChargesInterest && (
-                        <button
-                          onClick={goToBankChargesInterest}
-                          className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium"
-                        >
+                        <button onClick={goToBankChargesInterest} className="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors text-sm font-medium">
                           Bank Charges & Interest
                         </button>
                       )}
@@ -1329,7 +1310,7 @@ const Dashboard = () => {
         </div>
       </nav>
 
-      {/* Mobile Sidebar */}
+      {/* ===== Mobile Sidebar ===== */}
       {isMobileMenuOpen && (
         <>
           <div
@@ -1350,7 +1331,7 @@ const Dashboard = () => {
 
               <div className="flex-1 p-5 space-y-4 overflow-y-auto">
                 {/* Summary Mobile */}
-                {canSeeSummary && (
+                {canSeeSummary && !isSocialMediaOnly && (
                   <button
                     onClick={goToSummary}
                     className={`w-full flex items-center gap-3 px-5 py-4 rounded-lg transition-all ${
@@ -1364,11 +1345,17 @@ const Dashboard = () => {
                   </button>
                 )}
 
-                {/* Office Dropdown - Mobile */}
+                {/* Office / Social Media Mobile */}
                 {canSeeOffice && (
                   <div className="w-full">
                     <button
-                      onClick={toggleMobileOfficeDropdown}
+                      onClick={() => {
+                        if (isSocialMediaOnly) {
+                          goToSocialMedia();
+                        } else {
+                          toggleMobileOfficeDropdown();
+                        }
+                      }}
                       className={`w-full flex items-center justify-between gap-3 px-5 py-4 rounded-lg transition-all ${
                         isOfficeSelected
                           ? "bg-blue-600/25 text-blue-400 border-l-4 border-blue-500"
@@ -1376,47 +1363,48 @@ const Dashboard = () => {
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Building2 size={22} />
-                        <span className="font-medium">Office</span>
+                        {isSocialMediaOnly ? <Share2 size={22} /> : <Building2 size={22} />}
+                        <span className="font-medium">
+                          {isSocialMediaOnly ? "Social Media" : "Office"}
+                        </span>
                       </div>
-                      <ChevronDown
-                        size={18}
-                        className={`transition-transform ${isMobileOfficeDropdownOpen ? "rotate-180" : ""}`}
-                      />
+                      {!isSocialMediaOnly && (
+                        <ChevronDown
+                          size={18}
+                          className={`transition-transform ${isMobileOfficeDropdownOpen ? "rotate-180" : ""}`}
+                        />
+                      )}
                     </button>
 
-                    {isMobileOfficeDropdownOpen && (
+                    {!isSocialMediaOnly && isMobileOfficeDropdownOpen && (
                       <div className="mt-2 ml-4 space-y-2">
                         {canSeeApprovel && (
-                          <button
-                            onClick={goToApprovel}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToApprovel} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Approval
                           </button>
                         )}
                         {canSeeBillEntry && (
-                          <button
-                            onClick={goToBillEntry}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToBillEntry} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Bill Entry
                           </button>
                         )}
                         {canSeeExpensesPayment && (
-                          <button
-                            onClick={goToExpensesPayment}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToExpensesPayment} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Expenses Payment
                           </button>
                         )}
                         {canSeeAdvanceForm && (
-                          <button
-                            onClick={goToAdvanceForm}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToAdvanceForm} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Advance Form
+                          </button>
+                        )}
+                        {canSeeSocialMedia && (
+                          <button
+                            onClick={goToSocialMedia}
+                            className="w-full flex items-center gap-2 text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
+                          >
+                            <Share2 size={16} />
+                            Social Media
                           </button>
                         )}
                       </div>
@@ -1424,8 +1412,8 @@ const Dashboard = () => {
                   </div>
                 )}
 
-                {/* Possession Dropdown - Mobile */}
-                {canSeePossession && (
+                {/* Possession Mobile */}
+                {canSeePossession && !isSocialMediaOnly && (
                   <div className="w-full">
                     <button
                       onClick={toggleMobilePossessionDropdown}
@@ -1448,34 +1436,22 @@ const Dashboard = () => {
                     {isMobilePossessionDropdownOpen && (
                       <div className="mt-2 ml-4 space-y-2">
                         {canSeeAgreement && (
-                          <button
-                            onClick={goToAgreement}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToAgreement} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Agreement
                           </button>
                         )}
                         {canSeeRegistry && (
-                          <button
-                            onClick={goToRegistry}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToRegistry} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Registry
                           </button>
                         )}
                         {canSeePossessionEntry && (
-                          <button
-                            onClick={goToPossessionEntry}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToPossessionEntry} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Possession
                           </button>
                         )}
                         {canSeeChannelPartnerPayment && (
-                          <button
-                            onClick={goToChannelPartnerPayment}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToChannelPartnerPayment} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Channel Partner Payment
                           </button>
                         )}
@@ -1484,8 +1460,8 @@ const Dashboard = () => {
                   </div>
                 )}
 
-                {/* Payment Dropdown - Mobile */}
-                {canSeePayment && (
+                {/* Payment Mobile */}
+                {canSeePayment && !isSocialMediaOnly && (
                   <div className="w-full">
                     <button
                       onClick={toggleMobilePaymentDropdown}
@@ -1508,50 +1484,32 @@ const Dashboard = () => {
                     {isMobilePaymentDropdownOpen && (
                       <div className="mt-2 ml-4 space-y-2">
                         {canSeeSchedulePayment && (
-                          <button
-                            onClick={goToSchedulePayment}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToSchedulePayment} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Schedule Payment
                           </button>
                         )}
                         {canSeeReconciliation && (
-                          <button
-                            onClick={goToReconciliation}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToReconciliation} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Reconciliation
                           </button>
                         )}
                         {canSeeActualPaymentIn && (
-                          <button
-                            onClick={goToActualPaymentIn}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToActualPaymentIn} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Actual Payment In
                           </button>
                         )}
                         {canSeeTransferBankToBank && (
-                          <button
-                            onClick={goToTransferBankToBank}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToTransferBankToBank} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Transfer Bank To Bank
                           </button>
                         )}
                         {canSeePaymentForm && (
-                          <button
-                            onClick={goToPaymentForm}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToPaymentForm} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Payment Form
                           </button>
                         )}
                         {canSeeBankChargesInterest && (
-                          <button
-                            onClick={goToBankChargesInterest}
-                            className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm"
-                          >
+                          <button onClick={goToBankChargesInterest} className="w-full text-left px-5 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all text-sm">
                             Bank Charges & Interest
                           </button>
                         )}
@@ -1575,7 +1533,7 @@ const Dashboard = () => {
         </>
       )}
 
-      {/* Main Content */}
+      {/* ===== Main Content ===== */}
       <main className="w-full pt-16 px-3 sm:px-4 lg:px-5 pb-4">
         <div className="bg-white rounded-xl shadow-xl p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-5rem)] w-full">
           <Outlet />
