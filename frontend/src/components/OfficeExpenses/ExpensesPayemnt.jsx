@@ -1,4 +1,5 @@
 
+
 // import React, { useState, useEffect, useRef } from "react";
 // import { useGetPendingDimPaymentsQuery, useUpdateDimPaymentMutation } from "../../features/OfficeExpense/paymentSlice";
 // import { useGetProjectBankMappingQuery } from "../../features/SchedulePayment/SchedulePaymentSlice";
@@ -152,9 +153,6 @@
 //     setShowBills(false); setSelectedVendors([]); setSelectedBillNos([]); setSelectedBills([]); setFilteredBills([]); setPaidAmounts({}); setTdsAmounts({}); setRoundups({}); setRemarks({}); setPartialMode({});
 //   };
 
-//   // ═══════════════════════════════════════════════════════════
-//   // ✅ ADVANCE HELPER (Purchase jaisa)
-//   // ═══════════════════════════════════════════════════════════
 //   const isFullyPaidByAdvance = (bill) => {
 //     const netAmount = Number((bill.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
 //     const advTotal = Number(bill.ADVANCE_TOTAL || 0);
@@ -199,13 +197,11 @@
 //     setRoundups((prev) => ({ ...prev, [uid]: v }));
 //   };
 
-//   // ✅ Check all selected are advance
 //   const allSelectedAreAdvance = selectedBills.length > 0 && selectedBills.every((uid) => {
 //     const bill = filteredBills.find(b => b.uid === uid);
 //     return bill && isFullyPaidByAdvance(bill);
 //   });
 
-//   // ✅ Grand Total (skip advance bills)
 //   const grandTotal = selectedBills.reduce((sum, uid) => {
 //     const bill = filteredBills.find(b => b.uid === uid);
 //     if (bill && isFullyPaidByAdvance(bill)) return sum;
@@ -219,7 +215,6 @@
 //     const bill = filteredBills.find(b => b.uid === uid);
 //     if (!bill) return;
 
-//     // ✅ Skip if fully paid by advance
 //     if (isFullyPaidByAdvance(bill)) return;
 
 //     const netAmount = Number((bill.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
@@ -235,123 +230,158 @@
 //     setPaidAmounts((p) => ({ ...p, [uid]: value }));
 //   };
 
-//   // ═══════════════════════════════════════════════════════════
-//   // ✅ SUBMIT (Purchase jaisa — advance + normal handle)
-//   // ═══════════════════════════════════════════════════════════
-//   const handleSubmit = async () => {
-//     if (selectedBills.length === 0) return alert("कम से कम एक bill select करें");
+//  const handleSubmit = async () => {
+//   if (selectedBills.length === 0) return alert("कम से कम एक bill select करें");
 
-//     // ✅ Count bill types
-//     let advanceBillCount = 0;
-//     let normalBillCount = 0;
-//     selectedBills.forEach((uid) => {
-//       const bill = filteredBills.find(b => b.uid === uid);
-//       if (bill && isFullyPaidByAdvance(bill)) advanceBillCount++;
-//       else normalBillCount++;
-//     });
+//   let advanceBillCount = 0;
+//   let normalBillCount = 0;
+//   selectedBills.forEach((uid) => {
+//     const bill = filteredBills.find((b) => b.uid === uid);
+//     if (bill && isFullyPaidByAdvance(bill)) advanceBillCount++;
+//     else normalBillCount++;
+//   });
 
-//     // ✅ Normal bills ke liye sab required
-//     if (normalBillCount > 0) {
-//       if (!bankDetails || !paymentMode || !paymentDetails.trim() || !paymentDate) {
-//         return alert("सभी Global Payment Details भरें");
-//       }
+//   if (normalBillCount > 0) {
+//     if (!bankDetails || !paymentMode || !paymentDetails.trim() || !paymentDate) {
+//       return alert("सभी Global Payment Details भरें");
 //     }
-//     // ✅ Sirf advance bills → kuch bhi required nahi
+//   }
 
-//     // ✅ Validate non-advance bills
-//     const emptyPaid = selectedBills.filter((uid) => {
-//       const bill = filteredBills.find(b => b.uid === uid);
-//       if (bill && isFullyPaidByAdvance(bill)) return false;
-//       return paidAmounts[uid] === "" || paidAmounts[uid] === undefined || isNaN(Number(paidAmounts[uid]));
-//     });
-//     if (emptyPaid.length > 0) return alert(`${emptyPaid.length} bill(s) में Paid Amount खाली है`);
+//   const emptyPaid = selectedBills.filter((uid) => {
+//     const bill = filteredBills.find((b) => b.uid === uid);
+//     if (bill && isFullyPaidByAdvance(bill)) return false;
+//     return (
+//       paidAmounts[uid] === "" ||
+//       paidAmounts[uid] === undefined ||
+//       isNaN(Number(paidAmounts[uid]))
+//     );
+//   });
+//   if (emptyPaid.length > 0)
+//     return alert(`${emptyPaid.length} bill(s) में Paid Amount खाली है`);
 
-//     const invalidTds = selectedBills.filter((uid) => {
-//       const bill = filteredBills.find(b => b.uid === uid);
-//       if (bill && isFullyPaidByAdvance(bill)) return false;
-//       return Number(tdsAmounts[uid] || 0) > Number(paidAmounts[uid] || 0);
-//     });
-//     if (invalidTds.length > 0) return alert(`${invalidTds.length} bill(s) में TDS > Paid Amount`);
+//   const invalidTds = selectedBills.filter((uid) => {
+//     const bill = filteredBills.find((b) => b.uid === uid);
+//     if (bill && isFullyPaidByAdvance(bill)) return false;
+//     return Number(tdsAmounts[uid] || 0) > Number(paidAmounts[uid] || 0);
+//   });
+//   if (invalidTds.length > 0)
+//     return alert(`${invalidTds.length} bill(s) में TDS > Paid Amount`);
 
-//     try {
-//       for (const uid of selectedBills) {
-//         const bill = filteredBills.find((b) => b.uid === uid);
-//         const netAmount = Number((bill?.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
+//   try {
+//     for (const uid of selectedBills) {
+//       const bill = filteredBills.find((b) => b.uid === uid);
+//       const netAmount =
+//         Number((bill?.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
+//       const pstTotal = Number(bill?.PAYMENT_SHEET_TOTAL || 0); // ✅ previous paid ONLY
+//       const advTotal = Number(bill?.ADVANCE_TOTAL || 0);
+//       const fullyPaid = isFullyPaidByAdvance(bill);
+
+//       if (fullyPaid) {
+//         // ═══════════════════════════════════════════
+//         // ✅ ADVANCE FULL PAY — pstTotal use करो, alreadyPaid नहीं
+//         // ═══════════════════════════════════════════
+//         const tds = Number(tdsAmounts[uid] || 0);
+
+//         // Bill पर लगने वाला advance (H में यही जाना चाहिए)
+//         const effectiveAdvance = Math.min(
+//           advTotal,
+//           Math.max(0, netAmount - pstTotal)
+//         ); // e.g. min(100000, 73000) = 73000
+
+//         const actualPaidAfterTDS = Math.max(effectiveAdvance - tds, 0); // H / NET_PAYABLE
+//         const cumulativePaid = pstTotal + effectiveAdvance; // total credit on bill
+
+//         console.log("ADVANCE SUBMIT →", {
+//           uid,
+//           netAmount,
+//           pstTotal,
+//           advTotal,
+//           effectiveAdvance,
+//           actualPaidAfterTDS,
+//           tds,
+//           project: bill?.OFFICE_NAME_1,
+//         });
+
+//         await updateDimPayment({
+//           uid,
+//           NET_AMOUNT_5: netAmount,
+//           TDS_5: tds || "",
+//           PAID_AMOUNT_5: actualPaidAfterTDS, // ✅ 73000 (not 0)
+//           CUMULATIVE_PAID_5: cumulativePaid,
+//           BALANCE_AMOUNT_5: 0,
+//           BANK_DETAILS_5: "",
+//           PAYMENT_MODE_5: "",
+//           PAYMENT_DETAILS_5: "",
+//           PAYMENT_DATE_5: "",
+//           Remark_5: remarks[uid] || "",
+//           IS_PARTIAL: false,
+//           OFFBILLUID: bill?.OFFBILLUID || "",
+//           Vendor_Name_4: bill?.Vendor_Name_4 || "",
+//           BILL_NO_4: bill?.BILL_NO_4 || "",
+//           BILL_DATE_4: bill?.BILL_DATE_4 || "",
+//           PLANNED_5: bill?.PLANNED_5 || "",
+//           NET_PAYABLE: actualPaidAfterTDS, // ✅ backend H + J deduct
+//           GRAND_TOTAL: actualPaidAfterTDS,
+//           OFFICE_NAME_1: bill?.OFFICE_NAME_1 || "", // ✅ Column T
+//         }).unwrap();
+//       } else {
+//         // ═══════════════════════════════════════════
+//         // ✅ NORMAL / PARTIAL — pehle jaisa
+//         // ═══════════════════════════════════════════
 //         const alreadyPaid = Number(bill?.ALREADY_PAID || 0);
-//         const advTotal = Number(bill?.ADVANCE_TOTAL || 0);
-//         const fullyPaid = isFullyPaidByAdvance(bill);
+//         const currentPaid = Number(paidAmounts[uid] || 0);
+//         const tds = Number(tdsAmounts[uid] || 0);
+//         const roundup = Number(roundups[uid] || 0);
+//         const cumulativePaid = alreadyPaid + currentPaid;
+//         const balanceRemaining = Math.max(0, netAmount - cumulativePaid);
+//         const bankTransfer = currentPaid - tds + roundup;
+//         const isPartial =
+//           partialMode[uid] || cumulativePaid < netAmount - 0.01;
 
-//         if (fullyPaid) {
-//           // ✅ Advance bill — auto pay from advance
-//           const tds = Number(tdsAmounts[uid] || 0);
-//           const effectiveAdvance = Math.min(advTotal, netAmount - alreadyPaid);
-//           const actualPaidAfterTDS = Math.max(effectiveAdvance - tds, 0);
-//           const cumulativePaid = alreadyPaid + effectiveAdvance;
+//         console.log("NORMAL SUBMIT →", {
+//           uid,
+//           currentPaid,
+//           tds,
+//           bankTransfer,
+//           project: bill?.OFFICE_NAME_1,
+//         });
 
-//           await updateDimPayment({
-//             uid,
-//             NET_AMOUNT_5: netAmount,
-//             TDS_5: tds || "",
-//             PAID_AMOUNT_5: actualPaidAfterTDS,
-//             CUMULATIVE_PAID_5: cumulativePaid,
-//             BALANCE_AMOUNT_5: 0,
-//             BANK_DETAILS_5: "",
-//             PAYMENT_MODE_5: "",
-//             PAYMENT_DETAILS_5: "",
-//             PAYMENT_DATE_5: "",
-//             Remark_5: remarks[uid] || "",
-//             IS_PARTIAL: false,
-//             OFFBILLUID: bill?.OFFBILLUID || "",
-//             Vendor_Name_4: bill?.Vendor_Name_4 || "",
-//             BILL_NO_4: bill?.BILL_NO_4 || "",
-//             BILL_DATE_4: bill?.BILL_DATE_4 || "",
-//             PLANNED_5: bill?.PLANNED_5 || "",
-//             NET_PAYABLE: actualPaidAfterTDS,
-//             GRAND_TOTAL: actualPaidAfterTDS,
-//           }).unwrap();
-//         } else {
-//           // ✅ Normal bill
-//           const currentPaid = Number(paidAmounts[uid] || 0);
-//           const tds = Number(tdsAmounts[uid] || 0);
-//           const roundup = Number(roundups[uid] || 0);
-//           const cumulativePaid = alreadyPaid + currentPaid;
-//           const balanceRemaining = Math.max(0, netAmount - cumulativePaid);
-//           const bankTransfer = (currentPaid - tds) + roundup;
-//           const isPartial = partialMode[uid] || (cumulativePaid < netAmount - 0.01);
-
-//           await updateDimPayment({
-//             uid,
-//             NET_AMOUNT_5: netAmount,
-//             TDS_5: tds || "",
-//             PAID_AMOUNT_5: currentPaid,
-//             CUMULATIVE_PAID_5: cumulativePaid,
-//             BALANCE_AMOUNT_5: balanceRemaining,
-//             BANK_DETAILS_5: bankDetails,
-//             PAYMENT_MODE_5: paymentMode,
-//             PAYMENT_DETAILS_5: paymentDetails,
-//             PAYMENT_DATE_5: paymentDate,
-//             Remark_5: remarks[uid] || "",
-//             IS_PARTIAL: isPartial,
-//             OFFBILLUID: bill?.OFFBILLUID || "",
-//             Vendor_Name_4: bill?.Vendor_Name_4 || "",
-//             BILL_NO_4: bill?.BILL_NO_4 || "",
-//             BILL_DATE_4: bill?.BILL_DATE_4 || "",
-//             PLANNED_5: bill?.PLANNED_5 || "",
-//             NET_PAYABLE: bankTransfer,
-//             GRAND_TOTAL: bankTransfer,
-//           }).unwrap();
-//         }
+//         await updateDimPayment({
+//           uid,
+//           NET_AMOUNT_5: netAmount,
+//           TDS_5: tds || "",
+//           PAID_AMOUNT_5: currentPaid,
+//           CUMULATIVE_PAID_5: cumulativePaid,
+//           BALANCE_AMOUNT_5: balanceRemaining,
+//           BANK_DETAILS_5: bankDetails,
+//           PAYMENT_MODE_5: paymentMode,
+//           PAYMENT_DETAILS_5: paymentDetails,
+//           PAYMENT_DATE_5: paymentDate,
+//           Remark_5: remarks[uid] || "",
+//           IS_PARTIAL: isPartial,
+//           OFFBILLUID: bill?.OFFBILLUID || "",
+//           Vendor_Name_4: bill?.Vendor_Name_4 || "",
+//           BILL_NO_4: bill?.BILL_NO_4 || "",
+//           BILL_DATE_4: bill?.BILL_DATE_4 || "",
+//           PLANNED_5: bill?.PLANNED_5 || "",
+//           NET_PAYABLE: bankTransfer,
+//           GRAND_TOTAL: bankTransfer,
+//           OFFICE_NAME_1: bill?.OFFICE_NAME_1 || "", // ✅ Column T
+//         }).unwrap();
 //       }
-
-//       alert(`✅ ${selectedBills.length} payment(s) submitted successfully!`);
-//       handleClear();
-//       setBankDetails(""); setPaymentMode(""); setPaymentDetails(""); setPaymentDate("");
-//       refetch();
-//     } catch (err) {
-//       alert("Error: " + (err?.data?.message || err?.message || "Unknown"));
 //     }
-//   };
 
+//     alert(`✅ ${selectedBills.length} payment(s) submitted successfully!`);
+//     handleClear();
+//     setBankDetails("");
+//     setPaymentMode("");
+//     setPaymentDetails("");
+//     setPaymentDate("");
+//     refetch();
+//   } catch (err) {
+//     alert("Error: " + (err?.data?.message || err?.message || "Unknown"));
+//   }
+// };
 //   if (isLoading) return (
 //     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "60vh", flexDirection: "column", gap: 14 }}>
 //       <div style={{ width: 40, height: 40, borderRadius: "50%", border: "3px solid #e2e8f0", borderTopColor: "#6366f1", animation: "spin 0.8s linear infinite" }} />
@@ -440,10 +470,8 @@
 //             const tds = Number(tdsAmounts[bill.uid] || 0);
 //             const roundup = Number(roundups[bill.uid] || 0);
 
-//             // ✅ Fully paid by advance check
 //             const fullyPaid = isFullyPaidByAdvance(bill);
 
-//             // ✅ Effective advance
 //             const effectiveAdvance = fullyPaid ? Math.min(advTotal, netAmount - pstTotal) : 0;
 //             const excessAdvance = advTotal > (netAmount - pstTotal) ? advTotal - (netAmount - pstTotal) : 0;
 
@@ -481,7 +509,6 @@
 //                         {bill.EXPENSES_HEAD_1}{bill.EXPENSES_SUBHEAD_1 ? ` → ${bill.EXPENSES_SUBHEAD_1}` : ""}
 //                         {bill.OFFBILLUID && <span style={{ marginLeft: 8, color: "#f59e0b", fontWeight: 600, backgroundColor: "#fef3c7", padding: "1px 6px", borderRadius: 4, fontSize: 11 }}>{bill.OFFBILLUID}</span>}
 //                       </div>
-//                       {/* ✅ Badges */}
 //                       <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
 //                         {pstTotal > 0 && (
 //                           <span style={{ fontSize: 10, backgroundColor: "#fef3c7", color: "#92400e", padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>
@@ -502,17 +529,16 @@
 //                     </div>
 //                   </div>
 //                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-//   <AmountBadge label="Bill Amount" amount={netAmount} color="#6366f1" />
-//   {alreadyPaid > 0 && !fullyPaid && (
-//     <>
-//       <AmountBadge label="Already Paid" amount={alreadyPaid} color="#10b981" />
-//       <AmountBadge label="Balance Due" amount={billBalance} color="#ef4444" />
-//     </>
-//   )}
-// </div>
+//                     <AmountBadge label="Bill Amount" amount={netAmount} color="#6366f1" />
+//                     {alreadyPaid > 0 && !fullyPaid && (
+//                       <>
+//                         <AmountBadge label="Already Paid" amount={alreadyPaid} color="#10b981" />
+//                         <AmountBadge label="Balance Due" amount={billBalance} color="#ef4444" />
+//                       </>
+//                     )}
+//                   </div>
 //                 </div>
 
-//                 {/* ✅ Fully Paid by Advance Banner */}
 //                 {fullyPaid && (
 //                   <div style={{ marginBottom: 16, padding: "14px 18px", backgroundColor: "#ede9fe", borderRadius: 10, border: "2px solid #a78bfa", display: "flex", alignItems: "center", gap: 12 }}>
 //                     <span style={{ fontSize: 24 }}>✅</span>
@@ -526,7 +552,6 @@
 //                   </div>
 //                 )}
 
-//                 {/* ✅ Partial Advance Banner */}
 //                 {advTotal > 0 && !fullyPaid && (
 //                   <div style={{ marginBottom: 16, padding: "10px 14px", backgroundColor: "#fff7ed", borderRadius: 8, borderLeft: "4px solid #f59e0b", display: "flex", alignItems: "center", gap: 8 }}>
 //                     <span style={{ fontSize: 16 }}>⚡</span>
@@ -567,9 +592,7 @@
 //                   </div>
 //                 )}
 
-//                 {/* ═══════════════════════════════════════════ */}
 //                 {/* PAYMENT ENTRY */}
-//                 {/* ═══════════════════════════════════════════ */}
 //                 {isSelected && (
 //                   <div style={{ marginTop: 20, padding: "18px 20px", backgroundColor: fullyPaid ? "#faf5ff" : "#f8f9ff", borderRadius: 12, border: `1px solid ${fullyPaid ? "#c084fc" : "#e0e7ff"}` }}>
 //                     <div style={{ fontSize: 13, fontWeight: 700, color: fullyPaid ? "#6b21a8" : "#4f46e5", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
@@ -577,7 +600,6 @@
 //                       {fullyPaid ? "Payment Locked (Fully Paid by Advance) — TDS Editable" : `Payment Entry — ${bill.ITEM_NAME_1 || bill.uid}`}
 //                     </div>
 
-//                     {/* ✅ FULLY PAID BY ADVANCE - Show locked summary + TDS */}
 //                     {fullyPaid && (
 //                       <>
 //                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16, marginBottom: 14 }}>
@@ -617,10 +639,8 @@
 //                       </>
 //                     )}
 
-//                     {/* ✅ NORMAL BILLS - Regular inputs */}
 //                     {!fullyPaid && (
 //                       <>
-//                         {/* Partial Toggle */}
 //                         <div style={{ marginBottom: 14, padding: "10px 14px", backgroundColor: partialMode[bill.uid] ? "#fef3c7" : "#fffbeb", borderRadius: 8, border: `1px solid ${partialMode[bill.uid] ? "#f59e0b" : "#fde68a"}`, display: "flex", alignItems: "center", gap: 10 }}>
 //                           <input type="checkbox" id={`partial-${bill.uid}`} checked={partialMode[bill.uid] || false} onChange={(e) => setPartialMode((p) => ({ ...p, [bill.uid]: e.target.checked }))} style={{ width: 16, height: 16, cursor: "pointer" }} />
 //                           <label htmlFor={`partial-${bill.uid}`} style={{ fontSize: 13, fontWeight: 600, color: "#92400e", cursor: "pointer", flex: 1 }}>
@@ -628,7 +648,6 @@
 //                           </label>
 //                         </div>
 
-//                         {/* Status Banner */}
 //                         {currentPaid > 0 && (
 //                           <div style={{
 //                             marginBottom: 14, padding: "10px 14px",
@@ -647,7 +666,6 @@
 //                           </div>
 //                         )}
 
-//                         {/* 5 Inputs */}
 //                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: 16 }}>
 //                           <div>
 //                             <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>
@@ -692,7 +710,6 @@
 //                           </div>
 //                         </div>
 
-//                         {/* Summary */}
 //                         {(currentPaid > 0 || tds > 0) && (
 //                           <div style={{ marginTop: 14, padding: "10px 16px", backgroundColor: "#eef2ff", borderRadius: 8, border: "1px solid #c7d2fe", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, fontSize: 12 }}>
 //                             <span style={{ color: "#4f46e5", fontWeight: 600 }}>Bill Credit: ₹{fmt(currentPaid)}</span>
@@ -715,7 +732,6 @@
 //             );
 //           })}
 
-//           {/* Grand Total */}
 //           {selectedBills.length > 0 && !allSelectedAreAdvance && grandTotal > 0 && (
 //             <div style={{ backgroundColor: "#f0f4ff", border: "1.5px solid #c7d2fe", borderRadius: 14, padding: "16px 24px", marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
 //               <div style={{ fontSize: 14, fontWeight: 700, color: "#4f46e5" }}>
@@ -725,9 +741,6 @@
 //             </div>
 //           )}
 
-//           {/* ═══════════════════════════════════════════════ */}
-//           {/* GLOBAL PAYMENT DETAILS */}
-//           {/* ═══════════════════════════════════════════════ */}
 //           {selectedBills.length > 0 && (
 //             <div ref={paymentSectionRef} style={{ backgroundColor: "white", borderRadius: 16, padding: "26px 28px", marginTop: 24, border: `1.5px solid ${allSelectedAreAdvance ? "#c084fc" : "#e0e7ff"}`, boxShadow: "0 4px 16px rgba(99,102,241,0.08)" }}>
 //               <div style={{ fontSize: 16, fontWeight: 800, color: "#1e293b", marginBottom: 20 }}>
@@ -735,7 +748,6 @@
 //                 <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "#94a3b8" }}>For {selectedBills.length} bills</span>
 //               </div>
 
-//               {/* ✅ ALL ADVANCE - Direct submit */}
 //               {allSelectedAreAdvance ? (
 //                 <>
 //                   <div style={{ padding: "24px", backgroundColor: "#ede9fe", borderRadius: 12, border: "2px solid #a78bfa", marginBottom: 20, textAlign: "center" }}>
@@ -749,7 +761,6 @@
 //                   </button>
 //                 </>
 //               ) : (
-//                 /* ✅ NORMAL / MIXED BILLS */
 //                 <>
 //                   <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
 //                     <div>
@@ -799,6 +810,9 @@
 // };
 
 // export default ExpensesPayemnt;
+
+
+
 
 
 
@@ -946,7 +960,7 @@ const ExpensesPayemnt = () => {
   ).values()];
 
   const handleFilter = () => {
-    if (selectedVendors.length === 0 && selectedBillNos.length === 0) return alert("Vendor ya Bill Number select karein");
+    if (selectedVendors.length === 0 && selectedBillNos.length === 0) return alert("Select Vendor or Bill Number");
     const results = allData.filter((d) => {
       const vm = selectedVendors.length > 0 ? selectedVendors.includes(d.Vendor_Name_4 || "") : true;
       const bm = selectedBillNos.length > 0 ? selectedBillNos.includes((d.OFFBILLUID || "").toString()) : true;
@@ -959,14 +973,21 @@ const ExpensesPayemnt = () => {
     setShowBills(false); setSelectedVendors([]); setSelectedBillNos([]); setSelectedBills([]); setFilteredBills([]); setPaidAmounts({}); setTdsAmounts({}); setRoundups({}); setRemarks({}); setPartialMode({});
   };
 
-  const isFullyPaidByAdvance = (bill) => {
-    const netAmount = Number((bill.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
-    const advTotal = Number(bill.ADVANCE_TOTAL || 0);
-    const pstTotal = Number(bill.PAYMENT_SHEET_TOTAL || 0);
+  // 🎯 Sheet Balance
+  const getSheetBalance = (bill) => Number(bill.latestBalanceAmount ?? bill.NET_AMOUNT_4 ?? 0);
 
-    return advTotal > 0 &&
-      (pstTotal + advTotal) >= netAmount &&
-      pstTotal < netAmount;
+  // 🎯 Fully Paid By Advance Condition
+  const isFullyPaidByAdvance = (bill) => {
+    const balance = getSheetBalance(bill);
+    const advance = Number(bill.advanceAmount || 0);
+    return balance > 0 && advance >= balance;
+  };
+
+  // 🎯 Payable Balance After Advance
+  const getPayableBalance = (bill) => {
+    const balance = getSheetBalance(bill);
+    const advance = Number(bill.advanceAmount || 0);
+    return Math.max(balance - Math.min(advance, balance), 0);
   };
 
   const toggleBill = (uid) => {
@@ -979,8 +1000,10 @@ const ExpensesPayemnt = () => {
         setPartialMode((p) => { const n = { ...p }; delete n[uid]; return n; });
         return prev.filter((id) => id !== uid);
       }
-      setPaidAmounts((p) => ({ ...p, [uid]: "" })); setTdsAmounts((p) => ({ ...p, [uid]: "" }));
-      setRoundups((p) => ({ ...p, [uid]: 0 })); setRemarks((p) => ({ ...p, [uid]: "" }));
+      setPaidAmounts((p) => ({ ...p, [uid]: 0 }));
+      setTdsAmounts((p) => ({ ...p, [uid]: 0 }));
+      setRoundups((p) => ({ ...p, [uid]: 0 }));
+      setRemarks((p) => ({ ...p, [uid]: "" }));
       setPartialMode((p) => ({ ...p, [uid]: false }));
       return [...prev, uid];
     });
@@ -990,11 +1013,35 @@ const ExpensesPayemnt = () => {
     const allUids = filteredBills.map((b) => b.uid);
     setSelectedBills(allUids);
     const nP = {}, nT = {}, nR = {}, nRe = {}, nPa = {};
-    allUids.forEach((uid) => { nP[uid] = paidAmounts[uid] ?? ""; nT[uid] = tdsAmounts[uid] ?? ""; nR[uid] = roundups[uid] ?? 0; nRe[uid] = remarks[uid] ?? ""; nPa[uid] = partialMode[uid] ?? false; });
+    allUids.forEach((uid) => {
+      nP[uid] = paidAmounts[uid] ?? 0;
+      nT[uid] = tdsAmounts[uid] ?? 0;
+      nR[uid] = roundups[uid] ?? 0;
+      nRe[uid] = remarks[uid] ?? "";
+      nPa[uid] = partialMode[uid] ?? false;
+    });
     setPaidAmounts(nP); setTdsAmounts(nT); setRoundups(nR); setRemarks(nRe); setPartialMode(nPa);
   };
 
   const deselectAllBills = () => { setSelectedBills([]); setPaidAmounts({}); setTdsAmounts({}); setRoundups({}); setRemarks({}); setPartialMode({}); };
+
+  const handlePaidAmountChange = (uid, value) => {
+    let numValue = value === "" ? 0 : Number(value);
+    if (numValue < 0) numValue = 0;
+    const bill = filteredBills.find((b) => b.uid === uid);
+    if (!bill) return;
+
+    if (isFullyPaidByAdvance(bill)) {
+      numValue = 0;
+    } else {
+      const maxPayable = getPayableBalance(bill);
+      if (numValue > maxPayable) {
+        alert(`Cannot pay more than remaining balance (₹${fmt(maxPayable)})`);
+        numValue = maxPayable;
+      }
+    }
+    setPaidAmounts((p) => ({ ...p, [uid]: numValue }));
+  };
 
   const handleRoundupChange = (uid, value) => {
     let v = value === "" ? 0 : parseFloat(value);
@@ -1003,191 +1050,132 @@ const ExpensesPayemnt = () => {
     setRoundups((prev) => ({ ...prev, [uid]: v }));
   };
 
+  const getPaymentSummary = (bill) => {
+    const netAmount = Number(bill.NET_AMOUNT_4 || 0);
+    const previousPaid = Number(bill.latestPaidAmount || 0);
+    const advanceAmount = Number(bill.advanceAmount || 0);
+    const advanceAdjusted = Number(bill.advanceAdjustedAmount || 0);
+
+    const currentBalance = getSheetBalance(bill);
+    const effectiveAdvance = Math.min(advanceAmount, currentBalance);
+    const excessAdvance = Math.max(advanceAmount - currentBalance, 0);
+    const balanceAfterAdvance = currentBalance - effectiveAdvance;
+
+    const currentPaid = Number(paidAmounts[bill.uid] || 0);
+    const tds = Number(tdsAmounts[bill.uid] || 0);
+    const roundup = Number(roundups[bill.uid] || 0);
+
+    const netPayable = Math.max(currentPaid - tds + roundup, 0);
+    const newBalance = Math.max(balanceAfterAdvance - currentPaid, 0);
+    const fullyPaid = isFullyPaidByAdvance(bill);
+
+    return {
+      netAmount, previousPaid, advanceAmount, advanceAdjusted, effectiveAdvance,
+      excessAdvance, currentBalance, currentPaid, tds, roundup, netPayable,
+      newBalance, totalPaidAfter: netAmount - newBalance, fullyPaid,
+    };
+  };
+
   const allSelectedAreAdvance = selectedBills.length > 0 && selectedBills.every((uid) => {
     const bill = filteredBills.find(b => b.uid === uid);
-    return bill && isFullyPaidByAdvance(bill);
+    return bill ? isFullyPaidByAdvance(bill) : false;
   });
 
   const grandTotal = selectedBills.reduce((sum, uid) => {
     const bill = filteredBills.find(b => b.uid === uid);
     if (bill && isFullyPaidByAdvance(bill)) return sum;
-    const paid = Number(paidAmounts[uid] || 0);
-    const tds = Number(tdsAmounts[uid] || 0);
-    const round = Number(roundups[uid] || 0);
-    return sum + (paid - tds) + round;
+    const summary = getPaymentSummary(bill);
+    return sum + summary.netPayable;
   }, 0);
 
-  const handlePaidAmountChange = (uid, value) => {
-    const bill = filteredBills.find(b => b.uid === uid);
-    if (!bill) return;
+  // 🎯 SUBMIT HANDLER
+  const handleSubmit = async () => {
+    if (selectedBills.length === 0) return alert("Select at least one bill.");
 
-    if (isFullyPaidByAdvance(bill)) return;
-
-    const netAmount = Number((bill.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
-    const alreadyPaid = Number(bill.ALREADY_PAID || 0);
-    const newPaid = Number(value) || 0;
-    const maxAllowed = netAmount - alreadyPaid;
-
-    if (newPaid > maxAllowed && maxAllowed >= 0) {
-      alert(`⚠️ Max Allowed: ₹${fmt(maxAllowed)}\n\nBill: ₹${fmt(netAmount)}\nAlready Paid: ₹${fmt(alreadyPaid)}`);
-      setPaidAmounts((p) => ({ ...p, [uid]: maxAllowed }));
-      return;
-    }
-    setPaidAmounts((p) => ({ ...p, [uid]: value }));
-  };
-
- const handleSubmit = async () => {
-  if (selectedBills.length === 0) return alert("कम से कम एक bill select करें");
-
-  let advanceBillCount = 0;
-  let normalBillCount = 0;
-  selectedBills.forEach((uid) => {
-    const bill = filteredBills.find((b) => b.uid === uid);
-    if (bill && isFullyPaidByAdvance(bill)) advanceBillCount++;
-    else normalBillCount++;
-  });
-
-  if (normalBillCount > 0) {
-    if (!bankDetails || !paymentMode || !paymentDetails.trim() || !paymentDate) {
-      return alert("सभी Global Payment Details भरें");
-    }
-  }
-
-  const emptyPaid = selectedBills.filter((uid) => {
-    const bill = filteredBills.find((b) => b.uid === uid);
-    if (bill && isFullyPaidByAdvance(bill)) return false;
-    return (
-      paidAmounts[uid] === "" ||
-      paidAmounts[uid] === undefined ||
-      isNaN(Number(paidAmounts[uid]))
-    );
-  });
-  if (emptyPaid.length > 0)
-    return alert(`${emptyPaid.length} bill(s) में Paid Amount खाली है`);
-
-  const invalidTds = selectedBills.filter((uid) => {
-    const bill = filteredBills.find((b) => b.uid === uid);
-    if (bill && isFullyPaidByAdvance(bill)) return false;
-    return Number(tdsAmounts[uid] || 0) > Number(paidAmounts[uid] || 0);
-  });
-  if (invalidTds.length > 0)
-    return alert(`${invalidTds.length} bill(s) में TDS > Paid Amount`);
-
-  try {
-    for (const uid of selectedBills) {
+    let normalBillCount = 0;
+    selectedBills.forEach((uid) => {
       const bill = filteredBills.find((b) => b.uid === uid);
-      const netAmount =
-        Number((bill?.NET_AMOUNT_4 || "0").toString().replace(/,/g, "")) || 0;
-      const pstTotal = Number(bill?.PAYMENT_SHEET_TOTAL || 0); // ✅ previous paid ONLY
-      const advTotal = Number(bill?.ADVANCE_TOTAL || 0);
-      const fullyPaid = isFullyPaidByAdvance(bill);
+      if (bill && !isFullyPaidByAdvance(bill)) normalBillCount++;
+    });
 
-      if (fullyPaid) {
-        // ═══════════════════════════════════════════
-        // ✅ ADVANCE FULL PAY — pstTotal use करो, alreadyPaid नहीं
-        // ═══════════════════════════════════════════
-        const tds = Number(tdsAmounts[uid] || 0);
-
-        // Bill पर लगने वाला advance (H में यही जाना चाहिए)
-        const effectiveAdvance = Math.min(
-          advTotal,
-          Math.max(0, netAmount - pstTotal)
-        ); // e.g. min(100000, 73000) = 73000
-
-        const actualPaidAfterTDS = Math.max(effectiveAdvance - tds, 0); // H / NET_PAYABLE
-        const cumulativePaid = pstTotal + effectiveAdvance; // total credit on bill
-
-        console.log("ADVANCE SUBMIT →", {
-          uid,
-          netAmount,
-          pstTotal,
-          advTotal,
-          effectiveAdvance,
-          actualPaidAfterTDS,
-          tds,
-          project: bill?.OFFICE_NAME_1,
-        });
-
-        await updateDimPayment({
-          uid,
-          NET_AMOUNT_5: netAmount,
-          TDS_5: tds || "",
-          PAID_AMOUNT_5: actualPaidAfterTDS, // ✅ 73000 (not 0)
-          CUMULATIVE_PAID_5: cumulativePaid,
-          BALANCE_AMOUNT_5: 0,
-          BANK_DETAILS_5: "",
-          PAYMENT_MODE_5: "",
-          PAYMENT_DETAILS_5: "",
-          PAYMENT_DATE_5: "",
-          Remark_5: remarks[uid] || "",
-          IS_PARTIAL: false,
-          OFFBILLUID: bill?.OFFBILLUID || "",
-          Vendor_Name_4: bill?.Vendor_Name_4 || "",
-          BILL_NO_4: bill?.BILL_NO_4 || "",
-          BILL_DATE_4: bill?.BILL_DATE_4 || "",
-          PLANNED_5: bill?.PLANNED_5 || "",
-          NET_PAYABLE: actualPaidAfterTDS, // ✅ backend H + J deduct
-          GRAND_TOTAL: actualPaidAfterTDS,
-          OFFICE_NAME_1: bill?.OFFICE_NAME_1 || "", // ✅ Column T
-        }).unwrap();
-      } else {
-        // ═══════════════════════════════════════════
-        // ✅ NORMAL / PARTIAL — pehle jaisa
-        // ═══════════════════════════════════════════
-        const alreadyPaid = Number(bill?.ALREADY_PAID || 0);
-        const currentPaid = Number(paidAmounts[uid] || 0);
-        const tds = Number(tdsAmounts[uid] || 0);
-        const roundup = Number(roundups[uid] || 0);
-        const cumulativePaid = alreadyPaid + currentPaid;
-        const balanceRemaining = Math.max(0, netAmount - cumulativePaid);
-        const bankTransfer = currentPaid - tds + roundup;
-        const isPartial =
-          partialMode[uid] || cumulativePaid < netAmount - 0.01;
-
-        console.log("NORMAL SUBMIT →", {
-          uid,
-          currentPaid,
-          tds,
-          bankTransfer,
-          project: bill?.OFFICE_NAME_1,
-        });
-
-        await updateDimPayment({
-          uid,
-          NET_AMOUNT_5: netAmount,
-          TDS_5: tds || "",
-          PAID_AMOUNT_5: currentPaid,
-          CUMULATIVE_PAID_5: cumulativePaid,
-          BALANCE_AMOUNT_5: balanceRemaining,
-          BANK_DETAILS_5: bankDetails,
-          PAYMENT_MODE_5: paymentMode,
-          PAYMENT_DETAILS_5: paymentDetails,
-          PAYMENT_DATE_5: paymentDate,
-          Remark_5: remarks[uid] || "",
-          IS_PARTIAL: isPartial,
-          OFFBILLUID: bill?.OFFBILLUID || "",
-          Vendor_Name_4: bill?.Vendor_Name_4 || "",
-          BILL_NO_4: bill?.BILL_NO_4 || "",
-          BILL_DATE_4: bill?.BILL_DATE_4 || "",
-          PLANNED_5: bill?.PLANNED_5 || "",
-          NET_PAYABLE: bankTransfer,
-          GRAND_TOTAL: bankTransfer,
-          OFFICE_NAME_1: bill?.OFFICE_NAME_1 || "", // ✅ Column T
-        }).unwrap();
+    if (normalBillCount > 0) {
+      if (!bankDetails || !paymentMode || !paymentDetails.trim() || !paymentDate) {
+        return alert("Please fill Bank, Mode, Details and Payment Date.");
       }
     }
 
-    alert(`✅ ${selectedBills.length} payment(s) submitted successfully!`);
-    handleClear();
-    setBankDetails("");
-    setPaymentMode("");
-    setPaymentDetails("");
-    setPaymentDate("");
-    refetch();
-  } catch (err) {
-    alert("Error: " + (err?.data?.message || err?.message || "Unknown"));
-  }
-};
+    try {
+      const payload = selectedBills.map((uid) => {
+        const bill = filteredBills.find((b) => b.uid === uid);
+        const summary = getPaymentSummary(bill);
+
+        if (summary.fullyPaid) {
+          return {
+            uid: bill.uid,
+            OFFBILLUID: bill.OFFBILLUID || "",
+            Vendor_Name_4: bill.Vendor_Name_4 || "",
+            BILL_NO_4: bill.BILL_NO_4 || "",
+            BILL_DATE_4: bill.BILL_DATE_4 || "",
+            PLANNED_5: bill.PLANNED_5 || "",
+            NET_AMOUNT_5: summary.netAmount,
+            TDS_5: summary.tds || "",
+            PAID_AMOUNT_5: summary.effectiveAdvance,
+            CUMULATIVE_PAID_5: summary.previousPaid + summary.effectiveAdvance,
+            BALANCE_AMOUNT_5: 0,
+            BANK_DETAILS_5: "",
+            PAYMENT_MODE_5: "",
+            PAYMENT_DETAILS_5: "",
+            PAYMENT_DATE_5: "",
+            Remark_5: remarks[uid] || "",
+            IS_PARTIAL: false,
+            GRAND_TOTAL: grandTotal,
+            NET_PAYABLE: 0,
+            OFFICE_NAME_1: bill.OFFICE_NAME_1 || "",
+            isAdvanceBill: true,
+            advanceUsedForThisBill: summary.effectiveAdvance,
+          };
+        } else {
+          const cumulativePaid = summary.previousPaid + summary.currentPaid;
+          const isPartial = partialMode[uid] || summary.newBalance > 0.01;
+
+          return {
+            uid: bill.uid,
+            OFFBILLUID: bill.OFFBILLUID || "",
+            Vendor_Name_4: bill.Vendor_Name_4 || "",
+            BILL_NO_4: bill.BILL_NO_4 || "",
+            BILL_DATE_4: bill.BILL_DATE_4 || "",
+            PLANNED_5: bill.PLANNED_5 || "",
+            NET_AMOUNT_5: summary.netAmount,
+            TDS_5: summary.tds || "",
+            PAID_AMOUNT_5: summary.currentPaid,
+            CUMULATIVE_PAID_5: cumulativePaid,
+            BALANCE_AMOUNT_5: summary.newBalance,
+            BANK_DETAILS_5: bankDetails,
+            PAYMENT_MODE_5: paymentMode,
+            PAYMENT_DETAILS_5: paymentDetails,
+            PAYMENT_DATE_5: paymentDate,
+            Remark_5: remarks[uid] || "",
+            IS_PARTIAL: isPartial,
+            GRAND_TOTAL: grandTotal,
+            NET_PAYABLE: summary.netPayable,
+            OFFICE_NAME_1: bill.OFFICE_NAME_1 || "",
+            isAdvanceBill: false,
+            advanceUsedForThisBill: summary.effectiveAdvance,
+          };
+        }
+      });
+
+      await updateDimPayment(payload).unwrap();
+
+      alert(`✅ ${selectedBills.length} payment(s) submitted successfully!`);
+      handleClear();
+      setBankDetails(""); setPaymentMode(""); setPaymentDetails(""); setPaymentDate("");
+      refetch();
+    } catch (err) {
+      alert("Submit Error: " + (err?.data?.message || err?.message || "Unknown error"));
+    }
+  };
+
   if (isLoading) return (
     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "60vh", flexDirection: "column", gap: 14 }}>
       <div style={{ width: 40, height: 40, borderRadius: "50%", border: "3px solid #e2e8f0", borderTopColor: "#6366f1", animation: "spin 0.8s linear infinite" }} />
@@ -1243,7 +1231,7 @@ const ExpensesPayemnt = () => {
         </div>
       </div>
 
-      {/* Bills */}
+      {/* Bills Display */}
       {showBills && (
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
@@ -1267,27 +1255,8 @@ const ExpensesPayemnt = () => {
             <div style={{ textAlign: "center", padding: "60px 0", color: "#94a3b8", fontSize: 15, backgroundColor: "white", borderRadius: 14, border: "1px solid #f1f5f9" }}>No bills found</div>
           ) : filteredBills.map((bill) => {
             const isSelected = selectedBills.includes(bill.uid);
-            const parseAmt = (v) => Number((v || "0").toString().replace(/,/g, "")) || 0;
-            const netAmount = parseAmt(bill.NET_AMOUNT_4);
-            const alreadyPaid = Number(bill.ALREADY_PAID || 0);
-            const advTotal = Number(bill.ADVANCE_TOTAL || 0);
-            const pstTotal = Number(bill.PAYMENT_SHEET_TOTAL || 0);
-            const currentPaid = Number(paidAmounts[bill.uid] || 0);
-            const tds = Number(tdsAmounts[bill.uid] || 0);
-            const roundup = Number(roundups[bill.uid] || 0);
-
-            const fullyPaid = isFullyPaidByAdvance(bill);
-
-            const effectiveAdvance = fullyPaid ? Math.min(advTotal, netAmount - pstTotal) : 0;
-            const excessAdvance = advTotal > (netAmount - pstTotal) ? advTotal - (netAmount - pstTotal) : 0;
-
-            const netPayable = fullyPaid ? 0 : (currentPaid - tds) + roundup;
-            const totalBillCredit = alreadyPaid + (fullyPaid ? effectiveAdvance : currentPaid);
-            const remainingAfter = Math.max(0, netAmount - totalBillCredit);
-            const maxAllowedPaid = Math.max(0, netAmount - alreadyPaid);
-            const isFullyPaidAfter = totalBillCredit >= netAmount - 0.01;
-            const isOverpaid = totalBillCredit > netAmount + 0.01;
-            const billBalance = Number(bill.BALANCE_AMOUNT || netAmount);
+            const summary = getPaymentSummary(bill);
+            const fullyPaid = summary.fullyPaid;
 
             return (
               <div key={bill.uid} style={{
@@ -1295,7 +1264,7 @@ const ExpensesPayemnt = () => {
                 border: fullyPaid ? "2px solid #a78bfa" : isSelected ? "2px solid #6366f1" : bill.IS_PARTIAL ? "2px solid #fbbf24" : "1.5px solid #f1f5f9",
                 boxShadow: fullyPaid ? "0 0 0 3px #a78bfa20" : isSelected ? "0 0 0 3px #6366f115" : "0 1px 4px rgba(0,0,0,0.05)",
               }}>
-                {/* Header */}
+                {/* Card Header */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
                   <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
                     <div onClick={() => toggleBill(bill.uid)} style={{ width: 22, height: 22, borderRadius: 6, border: `2px solid ${isSelected ? "#6366f1" : "#cbd5e1"}`, backgroundColor: isSelected ? "#6366f1" : "white", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, marginTop: 2 }}>
@@ -1315,71 +1284,55 @@ const ExpensesPayemnt = () => {
                         {bill.EXPENSES_HEAD_1}{bill.EXPENSES_SUBHEAD_1 ? ` → ${bill.EXPENSES_SUBHEAD_1}` : ""}
                         {bill.OFFBILLUID && <span style={{ marginLeft: 8, color: "#f59e0b", fontWeight: 600, backgroundColor: "#fef3c7", padding: "1px 6px", borderRadius: 4, fontSize: 11 }}>{bill.OFFBILLUID}</span>}
                       </div>
-                      <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                        {pstTotal > 0 && (
-                          <span style={{ fontSize: 10, backgroundColor: "#fef3c7", color: "#92400e", padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>
-                            Prev Paid: ₹{fmt(pstTotal)}
-                          </span>
-                        )}
-                        {advTotal > 0 && (
-                          <span style={{ fontSize: 10, backgroundColor: "#fed7aa", color: "#c2410c", padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>
-                            💰 Advance: ₹{fmt(advTotal)}
-                          </span>
-                        )}
-                        {excessAdvance > 0 && (
-                          <span style={{ fontSize: 10, backgroundColor: "#d1fae5", color: "#065f46", padding: "2px 8px", borderRadius: 4, fontWeight: 700 }}>
-                            Excess: +₹{fmt(excessAdvance)}
-                          </span>
-                        )}
-                      </div>
                     </div>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-                    <AmountBadge label="Bill Amount" amount={netAmount} color="#6366f1" />
-                    {alreadyPaid > 0 && !fullyPaid && (
-                      <>
-                        <AmountBadge label="Already Paid" amount={alreadyPaid} color="#10b981" />
-                        <AmountBadge label="Balance Due" amount={billBalance} color="#ef4444" />
-                      </>
-                    )}
-                  </div>
+                  <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+  <AmountBadge label="Bill Amount" amount={summary.netAmount} color="#6366f1" />
+  {summary.previousPaid > 0 && <AmountBadge label="Prev Paid" amount={summary.previousPaid} color="#10b981" />}
+  <AmountBadge label="Balance" amount={summary.currentBalance} color={summary.currentBalance <= 0 ? "#10b981" : "#ef4444"} />
+</div>
                 </div>
 
+                {/* Advance Already Adjusted Breakdown */}
+                {summary.advanceAdjusted > 0 && (
+                  <div style={{ marginBottom: 14, padding: "12px 16px", backgroundColor: "#f3e8ff", borderRadius: 8, borderLeft: "4px solid #7c3aed" }}>
+                    <div style={{ color: "#6b21a8", fontWeight: 700, fontSize: 13 }}>
+                      Advance already adjusted in this bill: ₹{fmt(summary.advanceAdjusted)}
+                    </div>
+                    {bill.advanceAdjustments?.length > 0 && (
+                      <div style={{ color: "#7c3aed", fontSize: 11, marginTop: 4 }}>
+                        {bill.advanceAdjustments.map((a, i) => (
+                          <span key={i} style={{ marginRight: 12 }}>₹{fmt(a.amount)}{a.date ? ` (${a.date})` : ""}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Fully Paid Banner */}
                 {fullyPaid && (
                   <div style={{ marginBottom: 16, padding: "14px 18px", backgroundColor: "#ede9fe", borderRadius: 10, border: "2px solid #a78bfa", display: "flex", alignItems: "center", gap: 12 }}>
                     <span style={{ fontSize: 24 }}>✅</span>
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: "#6b21a8" }}>Fully Covered by Advance Payment</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: "#6b21a8" }}>Fully Covered by Available Advance</div>
                       <div style={{ fontSize: 12, color: "#7c3aed", marginTop: 2 }}>
-                        Advance: ₹{fmt(advTotal)} | No bank details needed
-                        {excessAdvance > 0 && <span style={{ marginLeft: 8, color: "#059669", fontWeight: 700 }}>| Excess: +₹{fmt(excessAdvance)}</span>}
+                        Available Advance: ₹{fmt(summary.advanceAmount)}
+                        {summary.excessAdvance > 0 && <span style={{ marginLeft: 8, color: "#059669", fontWeight: 700 }}>| Excess: +₹{fmt(summary.excessAdvance)}</span>}
                       </div>
                     </div>
                   </div>
                 )}
 
-                {advTotal > 0 && !fullyPaid && (
+                {summary.advanceAmount > 0 && !fullyPaid && (
                   <div style={{ marginBottom: 16, padding: "10px 14px", backgroundColor: "#fff7ed", borderRadius: 8, borderLeft: "4px solid #f59e0b", display: "flex", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 16 }}>⚡</span>
                     <span style={{ color: "#92400e", fontWeight: 600, fontSize: 13 }}>
-                      Advance ₹{fmt(advTotal)} adjusted (Balance: ₹{fmt(billBalance)})
+                      Advance ₹{fmt(summary.effectiveAdvance)} will be adjusted on submit
                     </span>
                   </div>
                 )}
 
-                {/* Payment History */}
-                {(advTotal > 0 || pstTotal > 0) && (
-                  <div style={{ marginBottom: 16, padding: "10px 14px", backgroundColor: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", fontSize: 12 }}>
-                    <span style={{ color: "#64748b", fontWeight: 600 }}>📋 History:</span>
-                    {advTotal > 0 && <span style={{ color: "#c2410c", fontWeight: 600 }}>💰 Advance: <b>₹{fmt(advTotal)}</b></span>}
-                    {pstTotal > 0 && <span style={{ color: "#15803d", fontWeight: 600 }}>🟢 Paid: <b>₹{fmt(pstTotal)}</b></span>}
-                    <span style={{ color: "#dc2626", fontWeight: 700, borderLeft: "1px solid #cbd5e1", paddingLeft: 12 }}>
-                      Total: ₹{fmt(alreadyPaid)} / ₹{fmt(netAmount)}
-                    </span>
-                  </div>
-                )}
-
-                {/* Details */}
+                {/* Info Grid */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "12px 20px", paddingTop: 14, borderTop: "1px solid #f8fafc" }}>
                   <InfoChip label="Office Bill No" value={bill.OFFBILLUID} accent="#f59e0b" />
                   <InfoChip label="Item Name" value={bill.ITEM_NAME_1} />
@@ -1389,7 +1342,7 @@ const ExpensesPayemnt = () => {
                   <InfoChip label="Bill No" value={bill.BILL_NO_4} />
                   <InfoChip label="Bill Date" value={bill.BILL_DATE_4} />
                   <InfoChip label="Planned" value={bill.PLANNED_5} accent="#f59e0b" />
-                  {advTotal > 0 && <InfoChip label="💰 Advance" value={`₹${fmt(advTotal)}`} accent={fullyPaid ? "#7c3aed" : "#c2410c"} />}
+                  {summary.advanceAmount > 0 && <InfoChip label="💰 Advance Available" value={`₹${fmt(summary.advanceAmount)}`} accent={fullyPaid ? "#7c3aed" : "#c2410c"} />}
                 </div>
 
                 {bill.Bill_Photo && (
@@ -1398,133 +1351,47 @@ const ExpensesPayemnt = () => {
                   </div>
                 )}
 
-                {/* PAYMENT ENTRY */}
+                {/* Individual Payment Entry */}
                 {isSelected && (
                   <div style={{ marginTop: 20, padding: "18px 20px", backgroundColor: fullyPaid ? "#faf5ff" : "#f8f9ff", borderRadius: 12, border: `1px solid ${fullyPaid ? "#c084fc" : "#e0e7ff"}` }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: fullyPaid ? "#6b21a8" : "#4f46e5", marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
                       {fullyPaid && <FaLock style={{ fontSize: 11 }} />}
-                      {fullyPaid ? "Payment Locked (Fully Paid by Advance) — TDS Editable" : `Payment Entry — ${bill.ITEM_NAME_1 || bill.uid}`}
+                      {fullyPaid ? "Payment Covered by Advance" : `Payment Entry — ${bill.ITEM_NAME_1 || bill.uid}`}
                     </div>
 
-                    {fullyPaid && (
-                      <>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16, marginBottom: 14 }}>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>BILL AMOUNT</label>
-                            <input readOnly value={fmt(netAmount)} style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #c084fc", fontSize: 14, backgroundColor: "#faf5ff", color: "#6b21a8", fontWeight: 700, boxSizing: "border-box" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>ADVANCE USED</label>
-                            <input readOnly value={fmt(effectiveAdvance)} style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #c084fc", fontSize: 14, backgroundColor: "#faf5ff", color: "#6b21a8", fontWeight: 700, boxSizing: "border-box" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>
-                              TDS ₹ <span style={{ fontSize: 9, color: "#94a3b8" }}>OPTIONAL</span>
-                            </label>
-                            <input type="number" min="0" placeholder="0" value={tdsAmounts[bill.uid] ?? ""}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                if (val === "") { setTdsAmounts((p) => ({ ...p, [bill.uid]: "" })); return; }
-                                let v = Number(val);
-                                if (v > effectiveAdvance) { alert(`TDS > Advance Used`); v = effectiveAdvance; }
-                                setTdsAmounts((p) => ({ ...p, [bill.uid]: v }));
-                              }}
-                              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #a5b4fc", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>NEW BALANCE</label>
-                            <input readOnly value="0.00" style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #86efac", fontSize: 14, backgroundColor: "#f0fdf4", color: "#16a34a", fontWeight: 700, boxSizing: "border-box" }} />
-                          </div>
-                        </div>
-
-                        {tds > 0 && (
-                          <div style={{ padding: "10px 14px", backgroundColor: "#eff6ff", borderRadius: 8, border: "1px solid #bfdbfe", fontSize: 12, color: "#1e40af", display: "flex", alignItems: "center", gap: 8 }}>
-                            ℹ️ <strong>TDS ₹{fmt(tds)}</strong> will be deducted. Actual paid from advance: <strong style={{ color: "#16a34a" }}>₹{fmt(effectiveAdvance - tds)}</strong>
-                          </div>
-                        )}
-                      </>
-                    )}
-
                     {!fullyPaid && (
-                      <>
-                        <div style={{ marginBottom: 14, padding: "10px 14px", backgroundColor: partialMode[bill.uid] ? "#fef3c7" : "#fffbeb", borderRadius: 8, border: `1px solid ${partialMode[bill.uid] ? "#f59e0b" : "#fde68a"}`, display: "flex", alignItems: "center", gap: 10 }}>
-                          <input type="checkbox" id={`partial-${bill.uid}`} checked={partialMode[bill.uid] || false} onChange={(e) => setPartialMode((p) => ({ ...p, [bill.uid]: e.target.checked }))} style={{ width: 16, height: 16, cursor: "pointer" }} />
-                          <label htmlFor={`partial-${bill.uid}`} style={{ fontSize: 13, fontWeight: 600, color: "#92400e", cursor: "pointer", flex: 1 }}>
-                            ⚡ Mark as Partial Payment
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: 16 }}>
+                        <div>
+                          <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>
+                            PAID AMOUNT ₹
                           </label>
+                          <input type="number" min="0" placeholder="Enter amount" value={paidAmounts[bill.uid] ?? ""}
+                            onChange={(e) => handlePaidAmountChange(bill.uid, e.target.value)}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #a5b4fc", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
                         </div>
-
-                        {currentPaid > 0 && (
-                          <div style={{
-                            marginBottom: 14, padding: "10px 14px",
-                            backgroundColor: isOverpaid ? "#fee2e2" : isFullyPaidAfter && !partialMode[bill.uid] ? "#dcfce7" : "#fef3c7",
-                            borderRadius: 8, border: `1.5px solid ${isOverpaid ? "#fca5a5" : isFullyPaidAfter && !partialMode[bill.uid] ? "#86efac" : "#fde68a"}`,
-                            fontSize: 12, fontWeight: 600,
-                            color: isOverpaid ? "#dc2626" : isFullyPaidAfter && !partialMode[bill.uid] ? "#15803d" : "#92400e",
-                          }}>
-                            {isOverpaid ? (
-                              <><FaExclamationTriangle style={{ marginRight: 6 }} />OVERPAYMENT!</>
-                            ) : isFullyPaidAfter && !partialMode[bill.uid] ? (
-                              <>✅ Bill FULLY PAID → Status: Done</>
-                            ) : (
-                              <>⚡ ₹{fmt(remainingAfter)} remaining → Status: Partial</>
-                            )}
-                          </div>
-                        )}
-
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: 16 }}>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>
-                              PAID AMOUNT ₹
-                              {alreadyPaid > 0 && <span style={{ marginLeft: 4, fontSize: 9, color: "#16a34a", backgroundColor: "#dcfce7", borderRadius: 4, padding: "1px 5px" }}>MAX ₹{fmt(maxAllowedPaid)}</span>}
-                            </label>
-                            <input type="number" min="0" placeholder="Enter amount" value={paidAmounts[bill.uid] ?? ""}
-                              onChange={(e) => handlePaidAmountChange(bill.uid, e.target.value)}
-                              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: `1.5px solid ${isOverpaid ? "#ef4444" : "#a5b4fc"}`, fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>
-                              TDS ₹ <span style={{ fontSize: 9, color: "#94a3b8", backgroundColor: "#f1f5f9", borderRadius: 4, padding: "1px 5px" }}>OPTIONAL</span>
-                            </label>
-                            <input type="number" min="0" placeholder="0" value={tdsAmounts[bill.uid] ?? ""}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                if (val === "") { setTdsAmounts((p) => ({ ...p, [bill.uid]: "" })); return; }
-                                let v = Number(val);
-                                const paid = Number(paidAmounts[bill.uid] || 0);
-                                if (v > paid) { alert(`TDS > Paid Amount`); v = paid; }
-                                setTdsAmounts((p) => ({ ...p, [bill.uid]: v }));
-                              }}
-                              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #86efac", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit", backgroundColor: "#f0fdf4" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>ROUND OFF (+/-)</label>
-                            <input type="number" step="0.01" min="-9" max="9" placeholder="0" value={roundups[bill.uid] ?? ""}
-                              onChange={(e) => handleRoundupChange(bill.uid, e.target.value)}
-                              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #fcd34d", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit", backgroundColor: "#fffdf0" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>NET PAYABLE ₹</label>
-                            <input readOnly value={fmt(netPayable)}
-                              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: `1.5px solid ${netPayable > 0 ? "#86efac" : "#fca5a5"}`, fontSize: 14, backgroundColor: netPayable > 0 ? "#f0fdf4" : "#fff5f5", color: netPayable > 0 ? "#16a34a" : "#dc2626", fontWeight: 700, boxSizing: "border-box", fontFamily: "inherit" }} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>REMARK</label>
-                            <input type="text" placeholder="Optional" value={remarks[bill.uid] || ""}
-                              onChange={(e) => setRemarks((p) => ({ ...p, [bill.uid]: e.target.value }))}
-                              style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #e2e8f0", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
-                          </div>
+                        <div>
+                          <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>TDS ₹</label>
+                          <input type="number" min="0" placeholder="0" value={tdsAmounts[bill.uid] ?? ""}
+                            onChange={(e) => setTdsAmounts((p) => ({ ...p, [bill.uid]: e.target.value }))}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #86efac", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit", backgroundColor: "#f0fdf4" }} />
                         </div>
-
-                        {(currentPaid > 0 || tds > 0) && (
-                          <div style={{ marginTop: 14, padding: "10px 16px", backgroundColor: "#eef2ff", borderRadius: 8, border: "1px solid #c7d2fe", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, fontSize: 12 }}>
-                            <span style={{ color: "#4f46e5", fontWeight: 600 }}>Bill Credit: ₹{fmt(currentPaid)}</span>
-                            {tds > 0 && <span style={{ color: "#dc2626", fontWeight: 600 }}>TDS: ₹{fmt(tds)}</span>}
-                            {roundup !== 0 && <span style={{ color: "#f59e0b", fontWeight: 600 }}>Round: {roundup > 0 ? "+" : ""}{fmt(roundup)}</span>}
-                            <span style={{ color: "#16a34a", fontWeight: 800 }}>Bank Transfer: ₹{fmt(netPayable)}</span>
-                          </div>
-                        )}
-                      </>
+                        <div>
+                          <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>ROUND OFF (+/-)</label>
+                          <input type="number" step="0.01" min="-9" max="9" placeholder="0" value={roundups[bill.uid] ?? ""}
+                            onChange={(e) => handleRoundupChange(bill.uid, e.target.value)}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #fcd34d", fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit", backgroundColor: "#fffdf0" }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>NET PAYABLE ₹</label>
+                          <input readOnly value={fmt(summary.netPayable)}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #86efac", fontSize: 14, backgroundColor: "#f0fdf4", color: "#16a34a", fontWeight: 700, boxSizing: "border-box", fontFamily: "inherit" }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: 11, fontWeight: 700, color: "#64748b", display: "block", marginBottom: 6 }}>NEW BALANCE</label>
+                          <input readOnly value={fmt(summary.newBalance)}
+                            style={{ width: "100%", padding: "10px 12px", borderRadius: 9, border: "1.5px solid #fca5a5", fontSize: 14, backgroundColor: "#fff5f5", color: summary.newBalance === 0 ? "#16a34a" : "#dc2626", fontWeight: 700, boxSizing: "border-box", fontFamily: "inherit" }} />
+                        </div>
+                      </div>
                     )}
 
                     {!fullyPaid && (
@@ -1547,6 +1414,7 @@ const ExpensesPayemnt = () => {
             </div>
           )}
 
+          {/* Global Payment Section */}
           {selectedBills.length > 0 && (
             <div ref={paymentSectionRef} style={{ backgroundColor: "white", borderRadius: 16, padding: "26px 28px", marginTop: 24, border: `1.5px solid ${allSelectedAreAdvance ? "#c084fc" : "#e0e7ff"}`, boxShadow: "0 4px 16px rgba(99,102,241,0.08)" }}>
               <div style={{ fontSize: 16, fontWeight: 800, color: "#1e293b", marginBottom: 20 }}>
@@ -1559,8 +1427,7 @@ const ExpensesPayemnt = () => {
                   <div style={{ padding: "24px", backgroundColor: "#ede9fe", borderRadius: 12, border: "2px solid #a78bfa", marginBottom: 20, textAlign: "center" }}>
                     <div style={{ fontSize: 40, marginBottom: 8 }}>✅</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: "#6b21a8", marginBottom: 6 }}>All Bills Fully Covered by Advance</div>
-                    <div style={{ fontSize: 13, color: "#7c3aed" }}>No payment details needed. TDS applied where entered.</div>
-                    <div style={{ fontSize: 12, color: "#9333ea", marginTop: 8 }}>{selectedBills.length} bill{selectedBills.length > 1 ? "s" : ""} selected</div>
+                    <div style={{ fontSize: 13, color: "#7c3aed" }}>No payment details needed. Click Submit to record.</div>
                   </div>
                   <button onClick={handleSubmit} disabled={isSubmitting} style={{ padding: "14px 40px", backgroundColor: isSubmitting ? "#c084fc" : "#7c3aed", color: "white", border: "none", borderRadius: 10, fontWeight: 800, fontSize: 15, cursor: isSubmitting ? "not-allowed" : "pointer", fontFamily: "inherit", width: "100%" }}>
                     {isSubmitting ? "Submitting…" : "✅ SUBMIT ADVANCE PAYMENT"}
@@ -1575,7 +1442,6 @@ const ExpensesPayemnt = () => {
                         style={{ width: "100%", padding: "11px 12px", borderRadius: 9, border: `1.5px solid ${isBankError ? "#fca5a5" : "#e2e8f0"}`, fontSize: 13, outline: "none", fontFamily: "inherit" }}>
                         <option value="">{isBankLoading ? "⏳ Loading…" : isBankError ? "⚠️ Error" : "— Select Bank —"}</option>
                         {!isBankLoading && !isBankError && bankOptions.map((bank, idx) => <option key={idx} value={bank}>{bank}</option>)}
-                        {isBankError && (<><option>HDFC A/c(0431)</option><option>My City A/c</option></>)}
                       </select>
                     </div>
                     <div>
@@ -1598,10 +1464,6 @@ const ExpensesPayemnt = () => {
                     </div>
                   </div>
 
-                  <div style={{ marginTop: 18, padding: "12px 16px", backgroundColor: "#fffbeb", borderRadius: 9, border: "1px solid #fde68a", fontSize: 12, color: "#92400e" }}>
-                    💡 <b>Paid Amount</b> = Bill se minus | <b>TDS</b> = Paid se cut | <b>Net Payable</b> = Paid − TDS + RoundOff
-                  </div>
-
                   <button onClick={handleSubmit} disabled={isSubmitting} style={{ marginTop: 24, padding: "14px 40px", backgroundColor: isSubmitting ? "#a5b4fc" : "#6366f1", color: "white", border: "none", borderRadius: 10, fontWeight: 800, fontSize: 15, cursor: isSubmitting ? "not-allowed" : "pointer", fontFamily: "inherit" }}>
                     {isSubmitting ? "Submitting…" : `✓ Submit ${selectedBills.length} Payment${selectedBills.length > 1 ? "s" : ""} — ₹${fmt(grandTotal)}`}
                   </button>
@@ -1616,4 +1478,3 @@ const ExpensesPayemnt = () => {
 };
 
 export default ExpensesPayemnt;
-
