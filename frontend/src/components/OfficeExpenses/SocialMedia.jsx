@@ -1,9 +1,6 @@
 
 
-
-
-
-// import React, { useState, useEffect } from "react";
+// import React, { useState, useEffect, useRef } from "react";
 // import { useDispatch, useSelector } from "react-redux";
 // import {
 //   addSocialBill,
@@ -15,6 +12,8 @@
 
 // const SocialMedia = () => {
 //   const dispatch = useDispatch();
+//   const fileInputRef = useRef(null);
+
 //   const { advances, bills, summary, loading, error, successMessage } =
 //     useSelector((state) => state.socialMedia);
 
@@ -53,15 +52,16 @@
 
 //   const handleBillSubmit = (e) => {
 //     e.preventDefault();
+
 //     const formData = new FormData();
 //     formData.append("date", billForm.date);
 //     formData.append("invoiceNo", billForm.invoiceNo);
 //     formData.append("amount", billForm.amount);
 //     formData.append("description", billForm.description);
-//     if (billForm.invoicePdf) {
-//       formData.append("invoicePdf", billForm.invoicePdf);
-//     }
+//     formData.append("invoicePdf", billForm.invoicePdf);
+
 //     dispatch(addSocialBill(formData));
+
 //     setBillForm({
 //       date: "",
 //       invoiceNo: "",
@@ -69,14 +69,25 @@
 //       description: "",
 //       invoicePdf: null,
 //     });
+
+//     if (fileInputRef.current) {
+//       fileInputRef.current.value = "";
+//     }
 //   };
+
+//   // 🎯 Check if form is valid (All mandatory fields + File present)
+//   const isFormInvalid =
+//     !billForm.date ||
+//     !billForm.invoiceNo ||
+//     !billForm.amount ||
+//     !billForm.invoicePdf ||
+//     loading;
 
 //   // ---- Helpers ----
 //   const getMonthKey = (val) => {
 //     if (!val) return "";
 //     if (/^\d{4}-\d{2}/.test(val)) return val.slice(0, 7);
     
-//     // For "DD/MM/YYYY" format
 //     if (val.includes('/')) {
 //       const parts = val.split('/');
 //       if (parts.length >= 3) {
@@ -223,17 +234,18 @@
 //       boxSizing: "border-box",
 //       background: "#fff",
 //     },
-//     btn: (bg) => ({
+//     btn: (bg, isDisabled) => ({
 //       padding: "12px 32px",
-//       background: bg || "#4361ee",
+//       background: isDisabled ? "#a0a0a0" : bg || "#4361ee", // 🎯 Disabled होने पर Grey कलर
 //       color: "#fff",
 //       border: "none",
 //       borderRadius: "8px",
 //       fontSize: "15px",
 //       fontWeight: "600",
-//       cursor: loading ? "not-allowed" : "pointer",
+//       cursor: isDisabled ? "not-allowed" : "pointer",
 //       marginTop: "16px",
-//       opacity: loading ? 0.7 : 1,
+//       opacity: isDisabled ? 0.6 : 1,
+//       transition: "all 0.2s ease-in-out",
 //     }),
 //     table: {
 //       width: "100%",
@@ -378,7 +390,9 @@
 //           <form onSubmit={handleBillSubmit}>
 //             <div style={styles.formGrid}>
 //               <div>
-//                 <label style={styles.label}>Date *</label>
+//                 <label style={styles.label}>
+//                   Date <span style={{ color: "red" }}>*</span>
+//                 </label>
 //                 <input
 //                   style={styles.input}
 //                   type="date"
@@ -390,7 +404,9 @@
 //                 />
 //               </div>
 //               <div>
-//                 <label style={styles.label}>Invoice No. *</label>
+//                 <label style={styles.label}>
+//                   Invoice No. <span style={{ color: "red" }}>*</span>
+//                 </label>
 //                 <input
 //                   style={styles.input}
 //                   type="text"
@@ -403,7 +419,9 @@
 //                 />
 //               </div>
 //               <div>
-//                 <label style={styles.label}>Amount Deducted (₹) *</label>
+//                 <label style={styles.label}>
+//                   Amount Deducted (₹) <span style={{ color: "red" }}>*</span>
+//                 </label>
 //                 <input
 //                   style={styles.input}
 //                   type="number"
@@ -428,11 +446,14 @@
 //                 />
 //               </div>
 //               <div style={{ gridColumn: "1 / -1" }}>
-//                 <label style={styles.label}>Invoice PDF Upload</label>
+//                 <label style={styles.label}>
+//                   Invoice File Upload (PDF or Image) <span style={{ color: "red" }}>*</span>
+//                 </label>
 //                 <input
+//                   ref={fileInputRef}
 //                   style={styles.fileInput}
 //                   type="file"
-//                   accept="application/pdf"
+//                   accept="application/pdf, image/*"
 //                   onChange={(e) =>
 //                     setBillForm({
 //                       ...billForm,
@@ -448,15 +469,17 @@
 //                       display: "block",
 //                     }}
 //                   >
-//                     ✅ {billForm.invoicePdf.name}
+//                     ✅ Selected: {billForm.invoicePdf.name}
 //                   </small>
 //                 )}
 //               </div>
 //             </div>
+
+//             {/* 🎯 Submit Button - Disabled if form is invalid or file missing */}
 //             <button
 //               type="submit"
-//               style={styles.btn("#e74c3c")}
-//               disabled={loading}
+//               style={styles.btn("#e74c3c", isFormInvalid)}
+//               disabled={isFormInvalid}
 //             >
 //               {loading ? "Submitting..." : "🧾 Add Bill & Deduct"}
 //             </button>
@@ -470,18 +493,19 @@
 //                 <thead>
 //                   <tr>
 //                     <th style={styles.th}>#</th>
+//                     <th style={styles.th}>UID</th>
 //                     <th style={styles.th}>Date</th>
 //                     <th style={styles.th}>Invoice No.</th>
 //                     <th style={styles.th}>Amount (₹)</th>
 //                     <th style={styles.th}>Description</th>
-//                     <th style={styles.th}>PDF</th>
+//                     <th style={styles.th}>File</th>
 //                   </tr>
 //                 </thead>
 //                 <tbody>
 //                   {bills.length === 0 ? (
 //                     <tr>
 //                       <td
-//                         colSpan="6"
+//                         colSpan="7"
 //                         style={{
 //                           ...styles.td,
 //                           textAlign: "center",
@@ -501,6 +525,15 @@
 //                         }}
 //                       >
 //                         <td style={styles.td}>{bills.length - idx}</td>
+//                         <td
+//                           style={{
+//                             ...styles.td,
+//                             fontFamily: "monospace",
+//                             fontSize: "12px",
+//                           }}
+//                         >
+//                           {b.uid}
+//                         </td>
 //                         <td style={{ ...styles.td, fontWeight: "600" }}>
 //                           {b.date}
 //                         </td>
@@ -526,7 +559,7 @@
 //                                 textDecoration: "underline",
 //                               }}
 //                             >
-//                               📄 View
+//                               📄 View File
 //                             </a>
 //                           ) : (
 //                             "—"
@@ -542,7 +575,7 @@
 //         </div>
 //       )}
 
-//       {/* ===== TAB 2: ADVANCE HISTORY (A to T Header Format) ===== */}
+//       {/* ===== TAB 2: ADVANCE HISTORY ===== */}
 //       {activeTab === "advanceHistory" && (
 //         <div style={styles.formCard}>
 //           <div style={styles.formTitle}>
@@ -688,7 +721,7 @@
 //                   <th style={styles.th}>Invoice No.</th>
 //                   <th style={styles.th}>Amount (₹)</th>
 //                   <th style={styles.th}>Running Balance (₹)</th>
-//                   <th style={styles.th}>PDF</th>
+//                   <th style={styles.th}>File</th>
 //                 </tr>
 //               </thead>
 //               <tbody>
@@ -790,7 +823,7 @@
 //                                 textDecoration: "underline",
 //                               }}
 //                             >
-//                               📄 View
+//                               📄 View File
 //                             </a>
 //                           ) : (
 //                             "—"
@@ -814,8 +847,12 @@
 
 
 
+
+
+
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { PDFDocument } from "pdf-lib"; // ✅ PDF Compression ke liye
 import {
   addSocialBill,
   fetchSocialAdvances,
@@ -823,6 +860,87 @@ import {
   fetchSocialSummary,
   clearSocialMessage,
 } from "../../features/OfficeExpense/SocialMediaSlice";
+
+// ============================================
+// 🛠️ Automatic File Compression Helper Functions
+// ============================================
+// 1. Image Compressor
+const compressImage = async (file) => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
+        const maxDimension = 1200;
+
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(
+                new File([blob], file.name.replace(/\.[^/.]+$/, ".jpg"), {
+                  type: "image/jpeg",
+                })
+              );
+            } else {
+              resolve(file);
+            }
+          },
+          "image/jpeg",
+          0.7
+        );
+      };
+      img.onerror = () => resolve(file);
+    };
+    reader.onerror = () => resolve(file);
+  });
+};
+
+// 2. PDF Compressor
+const compressPdf = async (file) => {
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const compressedBytes = await pdfDoc.save({ useObjectStreams: true });
+    return new File([compressedBytes], file.name, {
+      type: "application/pdf",
+    });
+  } catch (err) {
+    console.warn("⚠️ PDF compression skipped:", err);
+    return file;
+  }
+};
+
+// 3. Main File Compressor (Handles both PDF & Image)
+const compressFile = async (file) => {
+  if (!file) return null;
+  if (file.type.startsWith("image/")) {
+    return await compressImage(file);
+  }
+  if (file.type === "application/pdf") {
+    return await compressPdf(file);
+  }
+  return file;
+};
 
 const SocialMedia = () => {
   const dispatch = useDispatch();
@@ -834,6 +952,7 @@ const SocialMedia = () => {
   const [activeTab, setActiveTab] = useState("bill");
   const [filterMonth, setFilterMonth] = useState("");
   const [advanceFilterMonth, setAdvanceFilterMonth] = useState("");
+  const [isCompressing, setIsCompressing] = useState(false); // 🎯 Compression state
 
   const [billForm, setBillForm] = useState({
     date: "",
@@ -864,28 +983,43 @@ const SocialMedia = () => {
     }
   }, [successMessage, dispatch]);
 
-  const handleBillSubmit = (e) => {
+  // ✅ Async Handle Submit with Automatic Compression
+  const handleBillSubmit = async (e) => {
     e.preventDefault();
 
-    const formData = new FormData();
-    formData.append("date", billForm.date);
-    formData.append("invoiceNo", billForm.invoiceNo);
-    formData.append("amount", billForm.amount);
-    formData.append("description", billForm.description);
-    formData.append("invoicePdf", billForm.invoicePdf);
+    try {
+      setIsCompressing(true);
 
-    dispatch(addSocialBill(formData));
+      // File ko compress karein
+      let finalFile = billForm.invoicePdf;
+      if (finalFile) {
+        finalFile = await compressFile(finalFile);
+      }
 
-    setBillForm({
-      date: "",
-      invoiceNo: "",
-      amount: "",
-      description: "",
-      invoicePdf: null,
-    });
+      const formData = new FormData();
+      formData.append("date", billForm.date);
+      formData.append("invoiceNo", billForm.invoiceNo);
+      formData.append("amount", billForm.amount);
+      formData.append("description", billForm.description);
+      formData.append("invoicePdf", finalFile);
 
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+      await dispatch(addSocialBill(formData)).unwrap();
+
+      setBillForm({
+        date: "",
+        invoiceNo: "",
+        amount: "",
+        description: "",
+        invoicePdf: null,
+      });
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (err) {
+      console.error("Submission failed:", err);
+    } finally {
+      setIsCompressing(false);
     }
   };
 
@@ -895,18 +1029,18 @@ const SocialMedia = () => {
     !billForm.invoiceNo ||
     !billForm.amount ||
     !billForm.invoicePdf ||
-    loading;
+    loading ||
+    isCompressing;
 
   // ---- Helpers ----
   const getMonthKey = (val) => {
     if (!val) return "";
     if (/^\d{4}-\d{2}/.test(val)) return val.slice(0, 7);
-    
-    if (val.includes('/')) {
-      const parts = val.split('/');
+    if (val.includes("/")) {
+      const parts = val.split("/");
       if (parts.length >= 3) {
-        const year = parts[2].split(' ')[0];
-        const month = parts[1].padStart(2, '0');
+        const year = parts[2].split(" ")[0];
+        const month = parts[1].padStart(2, "0");
         return `${year}-${month}`;
       }
     }
@@ -921,7 +1055,11 @@ const SocialMedia = () => {
   };
 
   const filteredAdvances = advanceFilterMonth
-    ? advances.filter((a) => getMonthKey(a.date) === advanceFilterMonth || getMonthKey(a.timestamp) === advanceFilterMonth)
+    ? advances.filter(
+        (a) =>
+          getMonthKey(a.date) === advanceFilterMonth ||
+          getMonthKey(a.timestamp) === advanceFilterMonth
+      )
     : advances;
 
   const filteredBills = filterMonth
@@ -929,16 +1067,22 @@ const SocialMedia = () => {
     : bills;
 
   const filteredAdvForLedger = filterMonth
-    ? advances.filter((a) => getMonthKey(a.date) === filterMonth || getMonthKey(a.timestamp) === filterMonth)
+    ? advances.filter(
+        (a) =>
+          getMonthKey(a.date) === filterMonth ||
+          getMonthKey(a.timestamp) === filterMonth
+      )
     : advances;
 
   const displayAdvanceTotal = filterMonth
     ? filteredAdvForLedger.reduce((s, a) => s + (Number(a.amount) || 0), 0)
-    : Number(summary?.totalAdvance) || advances.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+    : Number(summary?.totalAdvance) ||
+      advances.reduce((s, a) => s + (Number(a.amount) || 0), 0);
 
   const displayBillTotal = filterMonth
     ? filteredBills.reduce((s, b) => s + (Number(b.amount) || 0), 0)
-    : Number(summary?.totalBills) || bills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+    : Number(summary?.totalBills) ||
+      bills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
 
   const displayRemaining = displayAdvanceTotal - displayBillTotal;
 
@@ -1050,7 +1194,7 @@ const SocialMedia = () => {
     },
     btn: (bg, isDisabled) => ({
       padding: "12px 32px",
-      background: isDisabled ? "#a0a0a0" : bg || "#4361ee", // 🎯 Disabled होने पर Grey कलर
+      background: isDisabled ? "#a0a0a0" : bg || "#4361ee",
       color: "#fff",
       border: "none",
       borderRadius: "8px",
@@ -1261,7 +1405,8 @@ const SocialMedia = () => {
               </div>
               <div style={{ gridColumn: "1 / -1" }}>
                 <label style={styles.label}>
-                  Invoice File Upload (PDF or Image) <span style={{ color: "red" }}>*</span>
+                  Invoice File Upload (PDF or Image){" "}
+                  <span style={{ color: "red" }}>*</span>
                 </label>
                 <input
                   ref={fileInputRef}
@@ -1283,19 +1428,24 @@ const SocialMedia = () => {
                       display: "block",
                     }}
                   >
-                    ✅ Selected: {billForm.invoicePdf.name}
+                    ✅ Selected: {billForm.invoicePdf.name} (
+                    {(billForm.invoicePdf.size / 1024).toFixed(1)} KB)
                   </small>
                 )}
               </div>
             </div>
 
-            {/* 🎯 Submit Button - Disabled if form is invalid or file missing */}
+            {/* 🎯 Submit Button */}
             <button
               type="submit"
               style={styles.btn("#e74c3c", isFormInvalid)}
               disabled={isFormInvalid}
             >
-              {loading ? "Submitting..." : "🧾 Add Bill & Deduct"}
+              {isCompressing
+                ? "⚡ Compressing & Uploading..."
+                : loading
+                ? "Submitting..."
+                : "🧾 Add Bill & Deduct"}
             </button>
           </form>
 
@@ -1465,7 +1615,13 @@ const SocialMedia = () => {
                       }}
                     >
                       <td style={styles.td}>{idx + 1}</td>
-                      <td style={{ ...styles.td, fontSize: "12px", color: "#666" }}>
+                      <td
+                        style={{
+                          ...styles.td,
+                          fontSize: "12px",
+                          color: "#666",
+                        }}
+                      >
                         {adv.timestamp || "—"}
                       </td>
                       <td style={{ ...styles.td, fontWeight: "600" }}>
@@ -1482,9 +1638,17 @@ const SocialMedia = () => {
                         +₹{Number(adv.amount || 0).toLocaleString()}
                       </td>
                       <td style={styles.td}>
-                        {adv.bankDetails ? `${adv.bankDetails} (${adv.paymentMode})` : adv.paymentMode || "—"}
+                        {adv.bankDetails
+                          ? `${adv.bankDetails} (${adv.paymentMode})`
+                          : adv.paymentMode || "—"}
                       </td>
-                      <td style={{ ...styles.td, fontSize: "12px", color: "#666" }}>
+                      <td
+                        style={{
+                          ...styles.td,
+                          fontSize: "12px",
+                          color: "#666",
+                        }}
+                      >
                         {adv.paymentDetails || "—"}
                       </td>
                       <td style={{ ...styles.td, fontWeight: "600" }}>
@@ -1545,7 +1709,9 @@ const SocialMedia = () => {
                       ...a,
                       type: "advance",
                       txDate: a.date || a.timestamp || "",
-                      label: a.vendorName ? `${a.vendorName} (${a.projectName || 'Advance'})` : "Advance",
+                      label: a.vendorName
+                        ? `${a.vendorName} (${a.projectName || "Advance"})`
+                        : "Advance",
                       invoiceNo: "—",
                       pdfLink: "",
                     })),
