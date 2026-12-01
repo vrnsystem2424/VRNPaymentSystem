@@ -2,8 +2,6 @@
 
 
 
-
-
 // import React, { useState, useMemo, useEffect } from 'react';
 // import {
 //   Calendar, Search, AlertCircle,
@@ -11,9 +9,9 @@
 //   Filter, ChevronLeft, ChevronRight, Eye,
 //   Clock, CheckCircle2, AlertTriangle, IndianRupee, Phone, Mail, MapPin,
 //   Percent, TrendingUp, DollarSign, ArrowDownLeft, FileText, XCircle,
-//   PlusCircle // ✅ NEW - Add Booking icon
+//   PlusCircle, Layers // ✅ Layers - Stage icon
 // } from 'lucide-react';
-// import { useNavigate } from 'react-router-dom'; // ✅ NEW
+// import { useNavigate } from 'react-router-dom';
 
 // import {
 //   useGetSchedulePaymentsQuery,
@@ -22,6 +20,22 @@
 // } from '../../features/SchedulePayment/SchedulePaymentSlice';
 
 // import LedgerPage from './LedgerPage';
+
+// /* ─── Stage Helpers (module level) ─── */
+// // ✅ Stage detection: isStage flag, projectType me "stage", ya Planned sirf number/percent ho (e.g. "10" / "10%")
+// const isStageSchedule = (sch) => {
+//   if (!sch) return false;
+//   if (sch.isStage === true || String(sch.isStage).toLowerCase() === 'true') return true;
+//   const typeStr = String(sch.projectType || '').toLowerCase();
+//   if (typeStr.includes('stage')) return true;
+//   const p = String(sch.Planned || '').trim();
+//   return /^\d+(\.\d+)?\s*%?$/.test(p);
+// };
+
+// const getStagePercent = (sch) => {
+//   const raw = String(sch?.stagePercent || sch?.Planned || '').trim();
+//   return raw.replace(/%$/, '');
+// };
 
 // /* ─── Helper Components ─── */
 // const StatPill = ({ label, value, color }) => {
@@ -67,9 +81,32 @@
 //   );
 // };
 
+// /* ✅ Schedule (Date) vs Stage Badge */
+// const PlanTypeBadge = ({ sch, isOverdueItem, displayDate }) => {
+//   if (isStageSchedule(sch)) {
+//     const stageName = sch?.projectType || 'Stage';
+//     const pctVal = getStagePercent(sch);
+//     return (
+//       <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md font-semibold text-xs whitespace-nowrap ${
+//         isOverdueItem ? 'bg-orange-100 text-orange-700 border border-orange-200' : 'bg-amber-50 text-amber-900 border border-amber-200'
+//       }`}>
+//         {isOverdueItem && <span title="Overdue">!</span>}
+//         <Layers size={12} className="text-amber-600" />
+//         <span>{stageName}</span>
+//         {pctVal && <span className="text-amber-700 text-[11px] font-extrabold">({pctVal}%)</span>}
+//       </span>
+//     );
+//   }
+//   return (
+//     <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md font-semibold text-xs ${isOverdueItem ? 'bg-orange-100 text-orange-700' : 'text-slate-600'}`}>
+//       {isOverdueItem && <span title="Overdue">!</span>}{displayDate || sch?.Planned || '—'}
+//     </span>
+//   );
+// };
+
 // /* ─── Main Component ─── */
 // const SchedulePayment = () => {
-//   const navigate = useNavigate(); // ✅ NEW - for Add Booking button
+//   const navigate = useNavigate();
 //   const [searchQuery, setSearchQuery] = useState('');
 //   const [filterProject, setFilterProject] = useState('');
 //   const [filterOverdue, setFilterOverdue] = useState(false);
@@ -101,7 +138,7 @@
 
 //   const isRefundStatus = (s) => s === 'refund';
 //   const isWorkNotDoneStatus = (s) => s === 'worknotdone';
-//   const isCancelledStatus = (s) => s === 'cancelled';   // ✅ NEW
+//   const isCancelledStatus = (s) => s === 'cancelled';
 //   const isPaymentStatus = (s) => ['Done', 'partial', 'refund', 'worknotdone'].includes(s);
 
 //   const gstCalculation = useMemo(() => {
@@ -150,11 +187,6 @@
 //     return fallback;
 //   };
 
-//   const formatCurrency = (amount) => {
-//     if (amount == null || isNaN(amount)) return '₹0';
-//     return `₹${parseFloat(amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-//   };
-
 //   const formatCurrencyShort = (amount) => {
 //     if (amount == null || isNaN(amount)) return '₹0';
 //     return `₹${parseFloat(amount).toLocaleString('en-IN')}`;
@@ -164,15 +196,18 @@
 
 //   const parseToDate = (dateStr) => {
 //     if (!dateStr || dateStr === '—' || dateStr === '-') return null;
+//     const s = String(dateStr).trim();
+//     // ✅ Pure numbers / percentages (stage values) date nahi hain
+//     if (/^\d+(\.\d+)?\s*%?$/.test(s)) return null;
 //     let d;
-//     if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
-//       const [dd, mm, yyyy] = dateStr.split('/');
+//     if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+//       const [dd, mm, yyyy] = s.split('/');
 //       d = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-//     } else if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
-//       const [yyyy, mm, dd] = dateStr.split('-');
+//     } else if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+//       const [yyyy, mm, dd] = s.split('-');
 //       d = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
 //     } else {
-//       d = new Date(dateStr);
+//       d = new Date(s);
 //     }
 //     return isNaN(d?.getTime()) ? null : d;
 //   };
@@ -253,8 +288,9 @@
 //       }
 //       if (nextDate !== '—') break;
 //       for (const field of ['NextDate', 'nextDate', 'nextDateOfFollowup', 'next_date', 'nextFollowupDate']) {
-//         if (schedule[field] && schedule[field] !== '—' && schedule[field] !== '-' && schedule[field] !== '' && schedule[field].toUpperCase() !== 'Y' && schedule[field].toUpperCase() !== 'N') {
-//           const fd = formatDate(schedule[field], true);
+//         const v = schedule[field];
+//         if (v && v !== '—' && v !== '-' && v !== '' && String(v).toUpperCase() !== 'Y' && String(v).toUpperCase() !== 'N') {
+//           const fd = formatDate(v, true);
 //           if (fd && fd !== '—') { nextDate = fd; break; }
 //         }
 //       }
@@ -279,13 +315,23 @@
 //     return Math.max(0, schAmount - received);
 //   };
 
-//   const getScheduleBalancesWithSpillover = (booking) => {
-//     const sortedSchedules = [...booking.schedules].sort((a, b) => {
+//   // ✅ Order: agar saare schedules date wale hain → date se sort (purana behaviour).
+//   // Agar koi bhi Stage hai → sheet ka original order rakho (stage ki date nahi hoti).
+//   const getOrderedSchedules = (booking) => {
+//     const list = [...booking.schedules];
+//     const allDated = list.every(s => !isStageSchedule(s) && parseToDate(s.Planned));
+//     if (!allDated) return list;
+//     return list.sort((a, b) => {
 //       const dateA = parseToDate(a.Planned)?.getTime() || 0;
 //       const dateB = parseToDate(b.Planned)?.getTime() || 0;
 //       return dateA - dateB;
 //     });
+//   };
 
+//   const getScheduleKey = (sch) => sch.paymentId || sch.Planned || JSON.stringify(sch);
+
+//   const getScheduleBalancesWithSpillover = (booking) => {
+//     const sortedSchedules = getOrderedSchedules(booking);
 //     let carryForwardSurplus = 0;
 //     const balanceMap = new Map();
 
@@ -297,7 +343,7 @@
 //       const surplus = Math.max(0, totalAvailable - schAmount);
 //       const isComplete = balance <= 0;
 
-//       const key = sch.paymentId || sch.Planned || JSON.stringify(sch);
+//       const key = getScheduleKey(sch);
 //       balanceMap.set(key, { balance, isComplete, received: directReceived, effectiveReceived: Math.min(totalAvailable, schAmount), surplus });
 //       carryForwardSurplus = surplus;
 //     }
@@ -305,23 +351,10 @@
 //     return balanceMap;
 //   };
 
-//   const getScheduleKey = (sch) => sch.paymentId || sch.Planned || JSON.stringify(sch);
-
-//   const isScheduleComplete = (sch, booking) => {
-//     if (booking) {
-//       const balanceMap = getScheduleBalancesWithSpillover(booking);
-//       const key = getScheduleKey(sch);
-//       const info = balanceMap.get(key);
-//       if (info) return info.isComplete;
-//     }
-//     return getScheduleBalance(sch) <= 0;
-//   };
-
 //   const getEffectiveScheduleBalance = (sch, booking) => {
 //     if (booking) {
 //       const balanceMap = getScheduleBalancesWithSpillover(booking);
-//       const key = getScheduleKey(sch);
-//       const info = balanceMap.get(key);
+//       const info = balanceMap.get(getScheduleKey(sch));
 //       if (info) return info.balance;
 //     }
 //     return getScheduleBalance(sch);
@@ -351,61 +384,6 @@
 //     return Math.max(0, agrValue - netReceived);
 //   };
 
-//   const isScheduleOverdueCheck = (sch, isComplete) => {
-//     if (isComplete) return false;
-//     const plannedDate = sch.Planned;
-//     const nextDate = getScheduleNextDate(sch);
-//     const hasPlanned = !!plannedDate && plannedDate !== '—' && plannedDate !== '-';
-//     const hasNextDate = !!nextDate;
-//     const plannedOverdue = hasPlanned ? isOverdue(plannedDate) : false;
-//     const nextDateOverdue = hasNextDate ? isOverdue(nextDate) : false;
-//     if (hasPlanned && hasNextDate) return plannedOverdue && nextDateOverdue;
-//     if (hasNextDate) return nextDateOverdue;
-//     if (hasPlanned) return plannedOverdue;
-//     return false;
-//   };
-
-//   const getBookingOverdueDue = (booking) => {
-//     const balanceMap = getScheduleBalancesWithSpillover(booking);
-//     return booking.schedules.reduce((sum, sch) => {
-//       const key = getScheduleKey(sch);
-//       const info = balanceMap.get(key);
-//       const balance = info ? info.balance : getScheduleBalance(sch);
-//       if (balance <= 0) return sum;
-//       const isComplete = info ? info.isComplete : false;
-//       return isScheduleOverdueCheck(sch, isComplete) ? sum + balance : sum;
-//     }, 0);
-//   };
-
-//   const getEarliestPendingPlanned = (booking) => {
-//     const balanceMap = getScheduleBalancesWithSpillover(booking);
-//     const pendingScheds = booking.schedules.filter(s => {
-//       const key = getScheduleKey(s);
-//       const info = balanceMap.get(key);
-//       return info ? !info.isComplete : getScheduleBalance(s) > 0;
-//     });
-//     if (!pendingScheds.length) return null;
-//     const sorted = pendingScheds.map(s => s.Planned).filter(Boolean).sort((a, b) => {
-//       const toMs = ds => { const d = parseToDate(ds); return d ? d.getTime() : 0; };
-//       return toMs(a) - toMs(b);
-//     });
-//     return sorted[0] || null;
-//   };
-
-//   const getBookingStatus = (booking) => {
-//     const balanceMap = getScheduleBalancesWithSpillover(booking);
-//     let pendingCount = 0;
-//     for (const sch of booking.schedules) {
-//       const key = getScheduleKey(sch);
-//       const info = balanceMap.get(key);
-//       const isComplete = info ? info.isComplete : getScheduleBalance(sch) <= 0;
-//       if (!isComplete) pendingCount++;
-//     }
-//     if (pendingCount === 0) return 'completed';
-//     if (pendingCount === booking.schedules.length) return 'pending';
-//     return 'partial';
-//   };
-
 //   const getScheduleNextDate = (sch) => {
 //     if (sch.previousPayments?.length > 0) {
 //       const sorted = [...sch.previousPayments].sort((a, b) => {
@@ -432,47 +410,76 @@
 //       }
 //     }
 //     for (const field of ['NextDate', 'nextDate', 'nextDateOfFollowup', 'next_date', 'nextFollowupDate']) {
-//       if (sch[field] && sch[field] !== '—' && sch[field] !== '-' && sch[field] !== '' && sch[field].toUpperCase() !== 'Y' && sch[field].toUpperCase() !== 'N') {
-//         const fd = formatDate(sch[field], true);
+//       const v = sch[field];
+//       if (v && v !== '—' && v !== '-' && v !== '' && String(v).toUpperCase() !== 'Y' && String(v).toUpperCase() !== 'N') {
+//         const fd = formatDate(v, true);
 //         if (fd && fd !== '—') return fd;
 //       }
 //     }
 //     return null;
 //   };
 
+//   const isScheduleOverdueCheck = (sch, isComplete) => {
+//     if (isComplete) return false;
+//     const nextDate = getScheduleNextDate(sch);
+//     // ✅ Stage ki planned date nahi hoti — sirf follow-up next date se overdue hoga
+//     if (isStageSchedule(sch)) {
+//       return nextDate ? isOverdue(nextDate) : false;
+//     }
+//     const plannedDate = sch.Planned;
+//     const hasPlanned = !!parseToDate(plannedDate);
+//     const hasNextDate = !!nextDate;
+//     const plannedOverdue = hasPlanned ? isOverdue(plannedDate) : false;
+//     const nextDateOverdue = hasNextDate ? isOverdue(nextDate) : false;
+//     if (hasPlanned && hasNextDate) return plannedOverdue && nextDateOverdue;
+//     if (hasNextDate) return nextDateOverdue;
+//     if (hasPlanned) return plannedOverdue;
+//     return false;
+//   };
+
+//   const getBookingOverdueDue = (booking) => {
+//     const balanceMap = getScheduleBalancesWithSpillover(booking);
+//     return booking.schedules.reduce((sum, sch) => {
+//       const info = balanceMap.get(getScheduleKey(sch));
+//       const balance = info ? info.balance : getScheduleBalance(sch);
+//       if (balance <= 0) return sum;
+//       const isComplete = info ? info.isComplete : false;
+//       return isScheduleOverdueCheck(sch, isComplete) ? sum + balance : sum;
+//     }, 0);
+//   };
+
+//   // ✅ Ab schedule object return karta hai (Date ya Stage dono ke liye badge dikhane ke liye)
+//   const getEarliestPendingSchedule = (booking) => {
+//     const balanceMap = getScheduleBalancesWithSpillover(booking);
+//     const ordered = getOrderedSchedules(booking);
+//     return ordered.find(s => {
+//       const info = balanceMap.get(getScheduleKey(s));
+//       return info ? !info.isComplete : getScheduleBalance(s) > 0;
+//     }) || null;
+//   };
+
+//   const getBookingStatus = (booking) => {
+//     const balanceMap = getScheduleBalancesWithSpillover(booking);
+//     let pendingCount = 0;
+//     for (const sch of booking.schedules) {
+//       const info = balanceMap.get(getScheduleKey(sch));
+//       const isComplete = info ? info.isComplete : getScheduleBalance(sch) <= 0;
+//       if (!isComplete) pendingCount++;
+//     }
+//     if (pendingCount === 0) return 'completed';
+//     if (pendingCount === booking.schedules.length) return 'pending';
+//     return 'partial';
+//   };
+
 //   const isBookingOverdue = (booking) => {
 //     if (getBookingStatus(booking) === 'completed') return false;
-
 //     const balanceMap = getScheduleBalancesWithSpillover(booking);
-
 //     for (const sch of booking.schedules) {
-//       const key = getScheduleKey(sch);
-//       const info = balanceMap.get(key);
+//       const info = balanceMap.get(getScheduleKey(sch));
 //       const isPending = info ? !info.isComplete : getScheduleBalance(sch) > 0;
 //       if (!isPending) continue;
-
-//       const plannedDate = sch.Planned;
-//       const nextDate = getScheduleNextDate(sch);
-
-//       const hasPlanned = !!plannedDate && plannedDate !== '—' && plannedDate !== '-';
-//       const hasNextDate = !!nextDate;
-
-//       const plannedOverdue = hasPlanned ? isOverdue(plannedDate) : false;
-//       const nextDateOverdue = hasNextDate ? isOverdue(nextDate) : false;
-
-//       let scheduleIsOverdue = false;
-
-//       if (hasPlanned && hasNextDate) {
-//         scheduleIsOverdue = plannedOverdue && nextDateOverdue;
-//       } else if (hasNextDate) {
-//         scheduleIsOverdue = nextDateOverdue;
-//       } else if (hasPlanned) {
-//         scheduleIsOverdue = plannedOverdue;
-//       }
-
-//       if (scheduleIsOverdue) return true;
+//       if (isScheduleOverdueCheck(sch, false)) return true;
 //     }
-
 //     return false;
 //   };
 
@@ -534,7 +541,7 @@
 //     if (fromDate || toDate) {
 //       result = result.filter(booking => {
 //         const hasMatchingSchedule = booking.schedules.some(sch => {
-//           const plannedMatch = isDateInRange(formatDate(sch.Planned), fromDate, toDate);
+//           const plannedMatch = !isStageSchedule(sch) && isDateInRange(formatDate(sch.Planned), fromDate, toDate);
 //           const fuInfo = getLatestFollowUpInfo(sch);
 //           return plannedMatch || isDateInRange(fuInfo.nextDate, fromDate, toDate);
 //         });
@@ -598,9 +605,8 @@
 
 //     const paymentStatuses = ['Done', 'partial', 'refund', 'worknotdone'];
 //     const isPayment = paymentStatuses.includes(actionForm.status);
-//     const isCancelled = isCancelledStatus(actionForm.status);   // ✅ NEW
+//     const isCancelled = isCancelledStatus(actionForm.status);
 
-//     // ✅ NEW - Cancel confirmation
 //     if (isCancelled) {
 //       const confirmed = window.confirm(
 //         "⚠️ Are you sure you want to CANCEL this payment?\n\nThis will HIDE the row from active dashboard permanently."
@@ -613,7 +619,6 @@
 //       }
 //     }
 
-//     // Skip other validations if cancelled
 //     if (!isCancelled) {
 //       if (isPayment && (!actionForm.amountReceived || Number(actionForm.amountReceived) <= 0)) {
 //         alert("Amount daalna zaroori hai aur 0 se zyada hona chahiye"); return;
@@ -637,6 +642,11 @@
 //         ? gstCalculation.grossAmount.toString()
 //         : actionForm.amountReceived || '';
 
+//       // ✅ Stage ke liye Planned (percent) as-is bhejo, date ke liye format karo
+//       const plannedValue = isStageSchedule(selectedPayment)
+//         ? String(selectedPayment?.Planned || '').trim()
+//         : formatDate(selectedPayment?.Planned);
+
 //       await updateSchedulePayment({
 //         paymentId: selectedPayment?.paymentId?.trim() || '',
 //         status: actionForm.status,
@@ -647,7 +657,7 @@
 //         bankName: (actionForm.bankName === '—' ? '' : actionForm.bankName?.trim()) || '',
 //         paymentMode: actionForm.paymentMode?.trim() || '',
 //         paymentDetails: actionForm.paymentDetails?.trim() || '',
-//         Planned: formatDate(selectedPayment?.Planned),
+//         Planned: plannedValue,
 //         bookingId: selectedPayment?.bookingId || '',
 //         applicantName: selectedPayment?.applicantName || '',
 //         contact: selectedPayment?.contact || '',
@@ -714,10 +724,10 @@
 //           <div>
 //             <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
 //               <IndianRupee className="text-blue-600" size={22} />
-//               Payment Schedule Dashboard
+//               Payment Schedule & Stage Dashboard
 //               {isCRM && <span className="ml-2 px-2 py-0.5 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full">CRM View</span>}
 //             </h1>
-//             <p className="text-slate-400 text-xs mt-0.5">{isCRM ? 'View and manage pending payment follow-ups' : 'Track and manage all unit payment schedules'}</p>
+//             <p className="text-slate-400 text-xs mt-0.5">{isCRM ? 'View and manage pending payment follow-ups' : 'Track and manage all unit payment schedules & construction stages'}</p>
 //           </div>
 
 //           <div className="flex gap-2 flex-wrap items-center">
@@ -726,7 +736,6 @@
 //             <StatPill label="Partial" value={stats.partial} color="amber" />
 //             <StatPill label="Pending" value={stats.pending} color="red" />
 
-//             {/* ✅ NEW - Add Booking button → opens Booking Form */}
 //             <button
 //               onClick={() => navigate('/dashboard/booking-form')}
 //               className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold rounded-xl text-xs transition shadow-md"
@@ -812,7 +821,7 @@
 //             <table className="w-full text-sm">
 //               <thead>
 //                 <tr className="bg-slate-800 text-white text-xs uppercase tracking-wide h-12">
-//                   {["#", "Planned Date", "Applicant Name", "Booking ID", "Project", "Unit No", "Block", "Unit Type", "Contact", "Agr. Value", "Total Received", "Surplus", "Balance Due", "Overdue Due", "Schedules", "Pending", "Next Follow-up", "Status", "Actions"].map(h => (
+//                   {["#", "Planned / Stage", "Applicant Name", "Booking ID", "Project", "Unit No", "Block", "Unit Type", "Contact", "Agr. Value", "Total Received", "Surplus", "Balance Due", "Overdue Due", "Schedules", "Pending", "Next Follow-up", "Status", "Actions"].map(h => (
 //                     <th key={h} className="px-4 py-4 text-left font-semibold whitespace-nowrap">{h}</th>
 //                   ))}
 //                 </tr>
@@ -825,15 +834,14 @@
 //                   const balanceMap = getScheduleBalancesWithSpillover(booking);
 //                   const total = booking.schedules.length;
 //                   const pendingCount = booking.schedules.filter(s => {
-//                     const key = getScheduleKey(s);
-//                     const info = balanceMap.get(key);
+//                     const info = balanceMap.get(getScheduleKey(s));
 //                     return info ? !info.isComplete : getScheduleBalance(s) > 0;
 //                   }).length;
 //                   const followUpData = getNextFollowUpForBooking(booking);
 //                   const fuInfo = { nextDate: followUpData.nextDate, count: followUpData.count };
 //                   const rowNum = (currentPage - 1) * rowsPerPage + idx + 1;
-//                   const earliestPlanned = getEarliestPendingPlanned(booking);
-//                   const plannedOverdue = earliestPlanned ? isOverdue(earliestPlanned) : false;
+//                   const earliestPending = getEarliestPendingSchedule(booking);
+//                   const earliestOverdue = earliestPending ? (status !== 'completed' && isScheduleOverdueCheck(earliestPending, false)) : false;
 //                   const nextFuOverdue = fuInfo.nextDate && fuInfo.nextDate !== '—' ? isOverdue(fuInfo.nextDate) : false;
 //                   const isHighlighted = status !== 'completed' && isBookingOverdue(booking);
 //                   const totalReceived = getBookingTotalReceived(booking);
@@ -846,10 +854,12 @@
 //                     <tr key={booking.bookingId} className={`transition-colors cursor-pointer ${isHighlighted ? 'bg-red-50 hover:bg-red-100/60' : 'hover:bg-blue-50/40'}`} onClick={() => openDetailModal(booking)}>
 //                       <td className="px-4 py-3.5 text-slate-400 text-xs font-medium whitespace-nowrap">{rowNum}</td>
 //                       <td className="px-4 py-3.5 text-xs whitespace-nowrap">
-//                         {earliestPlanned ? (
-//                           <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md font-semibold ${plannedOverdue && status !== 'completed' ? 'bg-orange-100 text-orange-700' : 'text-slate-600'}`}>
-//                             {plannedOverdue && status !== 'completed' && <span title="Overdue">!</span>}{earliestPlanned}
-//                           </span>
+//                         {earliestPending ? (
+//                           <PlanTypeBadge
+//                             sch={earliestPending}
+//                             isOverdueItem={earliestOverdue}
+//                             displayDate={formatDate(earliestPending.Planned, true)}
+//                           />
 //                         ) : <span className="text-slate-400">—</span>}
 //                       </td>
 //                       <td className="px-4 py-3.5 whitespace-nowrap">
@@ -891,15 +901,10 @@
 //                       <td className="px-4 py-3.5 text-center whitespace-nowrap"><StatusChip status={status} /></td>
 //                       <td className="px-4 py-3.5" onClick={e => e.stopPropagation()}>
 //                         <div className="flex items-center justify-center gap-2">
-//                           <button onClick={() => openDetailModal(booking)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-500 hover:text-blue-600 transition" title="View Details"><Eye size={14} /></button>
+//                           <button onClick={() => openDetailModal(booking)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-500 hover:text-blue-600 transition" title="View Schedules & Stages"><Eye size={14} /></button>
 //                           {balanceDue > 0 && (
 //                             <button onClick={e => {
-//                               const firstPending = booking.schedules.find(s => {
-//                                 const key = getScheduleKey(s);
-//                                 const info = balanceMap.get(key);
-//                                 return info ? !info.isComplete : getScheduleBalance(s) > 0;
-//                               });
-//                               openActionModal(firstPending || booking.schedules[0], e, booking);
+//                               openActionModal(earliestPending || booking.schedules[0], e, booking);
 //                             }} disabled={isUpdating} className="p-1.5 rounded-lg bg-green-100 hover:bg-green-200 text-green-600 hover:text-green-700 transition disabled:opacity-50" title="Take Action"><Edit3 size={14} /></button>
 //                           )}
 //                         </div>
@@ -986,13 +991,14 @@
 
 //               const localBalanceMap = getScheduleBalancesWithSpillover(selectedBooking);
 //               const totalScheduleAmount = selectedBooking.schedules.reduce((sum, sch) => {
-//                 const key = getScheduleKey(sch);
-//                 const info = localBalanceMap.get(key);
+//                 const info = localBalanceMap.get(getScheduleKey(sch));
 //                 const balance = info ? info.balance : getScheduleBalance(sch);
-//                 const plannedDate = parseToDate(sch.Planned);
-//                 const today = new Date();
-//                 today.setHours(0, 0, 0, 0);
-//                 const isOverdueSchedule = plannedDate && plannedDate < today && balance > 0;
+//                 // ✅ Date schedule: planned date nikal gayi ho; Stage: overdue check se
+//                 const isOverdueSchedule = balance > 0 && (
+//                   isStageSchedule(sch)
+//                     ? isScheduleOverdueCheck(sch, false)
+//                     : isOverdue(sch.Planned)
+//                 );
 //                 return isOverdueSchedule ? sum + stripNum(sch.Amount) : sum;
 //               }, 0);
 
@@ -1059,8 +1065,8 @@
 
 //             <div className="p-5 space-y-6">
 //               <h3 className="font-bold text-slate-800 flex items-center gap-2">
-//                 <Calendar size={17} className="text-blue-600" />
-//                 Payment Schedules ({selectedBooking.schedules.length})
+//                 <Layers size={17} className="text-blue-600" />
+//                 Payment Schedules / Stages ({selectedBooking.schedules.length})
 //               </h3>
 
 //               {(() => {
@@ -1069,11 +1075,11 @@
 //                   const schAmount = stripNum(sch.Amount);
 //                   const totalReceivedSch = getScheduleTotalReceived(sch);
 //                   const totalRefundSch = getScheduleTotalRefund(sch);
-//                   const key = getScheduleKey(sch);
-//                   const spilloverInfo = balanceMap.get(key);
+//                   const spilloverInfo = balanceMap.get(getScheduleKey(sch));
 //                   const balance = spilloverInfo ? spilloverInfo.balance : getScheduleBalance(sch);
 //                   const isComplete = spilloverInfo ? spilloverInfo.isComplete : balance <= 0;
 //                   const spilloverSurplus = spilloverInfo?.surplus || 0;
+//                   const isStage = isStageSchedule(sch);
 //                   const isScheduleOverdue = isScheduleOverdueCheck(sch, isComplete);
 //                   const hasPrev = sch.previousPayments?.length > 0;
 //                   const hasFU = sch.followUpHistory?.length > 0;
@@ -1084,14 +1090,26 @@
 //                     <div key={i} className={`rounded-xl border-2 overflow-hidden shadow-sm ${isComplete ? 'border-emerald-200' : isScheduleOverdue ? 'border-red-300' : 'border-slate-200'}`}>
 //                       <div className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${isComplete ? 'bg-emerald-50' : isScheduleOverdue ? 'bg-red-50' : 'bg-slate-50'} border-b border-slate-200`}>
 //                         <div className="flex flex-wrap items-center gap-3 text-sm">
-//                           <span className="font-bold text-slate-800">Schedule #{i + 1}</span>
-//                           <span className="text-slate-400">|</span>
-//                           <span className={`text-slate-600 ${isScheduleOverdue ? 'text-red-600' : ''}`}>
-//                             Planned: <strong className={isScheduleOverdue ? 'text-red-700' : 'text-slate-800'}>{formatDate(sch.Planned, true)}</strong>
-//                             {isScheduleOverdue && <span className="ml-1 text-red-600 text-xs">(Overdue!)</span>}
+//                           <span className="font-bold text-slate-800 flex items-center gap-1.5">
+//                             {isStage && <Layers size={14} className="text-amber-600" />}
+//                             {isStage ? `Stage #${i + 1} — ${sch.projectType || 'Stage Milestone'}` : `Schedule #${i + 1}`}
 //                           </span>
 //                           <span className="text-slate-400">|</span>
-//                           <span className="text-slate-500 text-xs font-medium">Schedule Amount:</span>
+//                           {isStage ? (
+//                             <span className={`text-slate-600 ${isScheduleOverdue ? 'text-red-600' : ''}`}>
+//                               <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold text-xs">
+//                                 Stage Slab: {getStagePercent(sch) || '—'}%
+//                               </span>
+//                               {isScheduleOverdue && <span className="ml-1 text-red-600 text-xs">(Follow-up Overdue!)</span>}
+//                             </span>
+//                           ) : (
+//                             <span className={`text-slate-600 ${isScheduleOverdue ? 'text-red-600' : ''}`}>
+//                               Planned: <strong className={isScheduleOverdue ? 'text-red-700' : 'text-slate-800'}>{formatDate(sch.Planned, true)}</strong>
+//                               {isScheduleOverdue && <span className="ml-1 text-red-600 text-xs">(Overdue!)</span>}
+//                             </span>
+//                           )}
+//                           <span className="text-slate-400">|</span>
+//                           <span className="text-slate-500 text-xs font-medium">{isStage ? 'Stage Amount:' : 'Schedule Amount:'}</span>
 //                           <span className="font-bold text-blue-700">{formatCurrencyShort(schAmount)}</span>
 //                           <span className="text-slate-400">|</span>
 //                           {isComplete ? (
@@ -1113,7 +1131,7 @@
 //                             <>
 //                               <span className="text-slate-400">|</span>
 //                               <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 border border-teal-200">
-//                                 <TrendingUp size={11} />Surplus: {formatCurrencyShort(spilloverSurplus)} → Next Schedule
+//                                 <TrendingUp size={11} />Surplus: {formatCurrencyShort(spilloverSurplus)} → Next {isStage ? 'Item' : 'Schedule'}
 //                               </span>
 //                             </>
 //                           )}
@@ -1158,7 +1176,7 @@
 //                             </thead>
 //                             <tbody className="divide-y divide-slate-100 bg-white">
 //                               {!hasPrev ? (
-//                                 <tr><td colSpan={9} className="px-5 py-4 text-center text-xs text-slate-400">No payment received yet for this schedule.</td></tr>
+//                                 <tr><td colSpan={9} className="px-5 py-4 text-center text-xs text-slate-400">No payment received yet for this {isStage ? 'stage' : 'schedule'}.</td></tr>
 //                               ) : sch.previousPayments.map((pay, pi) => {
 //                                 const netAmt = getPreviousAmount(pay);
 //                                 const grossAmt = parseFloat(pay.grossAmount) || 0;
@@ -1258,7 +1276,7 @@
 //                         </div>
 //                       ) : (
 //                         <div className="px-5 py-5 bg-white flex items-center gap-2 text-xs text-slate-400">
-//                           <MessageSquare size={14} className="text-slate-300" />No follow-up records yet for this schedule.
+//                           <MessageSquare size={14} className="text-slate-300" />No follow-up records yet for this {isStage ? 'stage' : 'schedule'}.
 //                         </div>
 //                       )}
 //                     </div>
@@ -1281,7 +1299,11 @@
 //                   {isCancelledStatus(actionForm.status) ? 'Cancel Payment' : 'Take Action'}
 //                   {isCRM && <span className="ml-2 px-2 py-0.5 bg-orange-500 text-white text-xs font-semibold rounded-full">CRM</span>}
 //                 </h2>
-//                 <p className="text-xs text-slate-300 mt-0.5">{selectedPayment.applicantName} • {selectedPayment.unitNo} • {selectedPayment.bookingId}</p>
+//                 <p className="text-xs text-slate-300 mt-0.5">
+//                   {selectedPayment.applicantName} • {selectedPayment.unitNo} • {selectedPayment.bookingId} • {isStageSchedule(selectedPayment)
+//                     ? `Stage: ${selectedPayment.projectType || 'Stage'} (${getStagePercent(selectedPayment)}%)`
+//                     : `Schedule: ${formatDate(selectedPayment.Planned, true)}`}
+//                 </p>
 //               </div>
 //               <button onClick={closeActionModal} disabled={isUpdating} className="p-2 hover:bg-white/20 rounded-lg transition"><X size={20} /></button>
 //             </div>
@@ -1295,12 +1317,13 @@
 //                 if (booking) stillDue = getEffectiveScheduleBalance(selectedPayment, booking);
 //                 const pct = schAmount > 0 ? Math.round((Math.min(alreadyRec, schAmount) / schAmount) * 100) : 0;
 //                 const bookingSurplus = booking ? getBookingTotalSurplus(booking) : 0;
+//                 const isStage = isStageSchedule(selectedPayment);
 
 //                 return (
 //                   <div className="rounded-xl border border-slate-200 overflow-hidden">
 //                     <div className="bg-slate-700 px-4 py-2 flex items-center gap-2">
-//                       <IndianRupee size={13} className="text-slate-300" />
-//                       <span className="text-xs font-bold text-white uppercase tracking-wide">Schedule Payment Summary</span>
+//                       {isStage ? <Layers size={13} className="text-amber-300" /> : <IndianRupee size={13} className="text-slate-300" />}
+//                       <span className="text-xs font-bold text-white uppercase tracking-wide">{isStage ? 'Stage Payment Summary' : 'Schedule Payment Summary'}</span>
 //                     </div>
 //                     <div className="grid grid-cols-2 sm:grid-cols-5 divide-x divide-slate-100 bg-white">
 //                       <div className="px-4 py-3">
@@ -1309,19 +1332,23 @@
 //                         <p className="text-xs text-slate-500 mt-0.5">Unit: {selectedPayment.unitNo}</p>
 //                       </div>
 //                       <div className="px-4 py-3">
-//                         <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">Schedule Amount</p>
+//                         <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{isStage ? 'Stage Amount' : 'Schedule Amount'}</p>
 //                         <p className="font-bold text-blue-700 text-sm">{formatCurrencyShort(schAmount)}</p>
-//                         <p className="text-xs text-slate-500 mt-0.5">Planned: {formatDate(selectedPayment.Planned, true)}</p>
+//                         <p className="text-xs text-slate-500 mt-0.5">
+//                           {isStage
+//                             ? `${selectedPayment.projectType || 'Stage'} (${getStagePercent(selectedPayment)}%)`
+//                             : `Planned: ${formatDate(selectedPayment.Planned, true)}`}
+//                         </p>
 //                       </div>
 //                       <div className="px-4 py-3 bg-emerald-50">
 //                         <p className="text-xs text-emerald-600 uppercase tracking-wide mb-1">Already Received</p>
 //                         <p className="font-black text-emerald-700 text-base">{formatCurrencyShort(alreadyRec)}</p>
-//                         <p className="text-xs text-emerald-600 mt-0.5">{pct}% of this schedule</p>
+//                         <p className="text-xs text-emerald-600 mt-0.5">{pct}% of this {isStage ? 'stage' : 'schedule'}</p>
 //                       </div>
 //                       <div className="px-4 py-3 bg-red-50">
 //                         <p className="text-xs text-red-500 uppercase tracking-wide mb-1">Still Due</p>
 //                         <p className="font-black text-red-700 text-base">{formatCurrencyShort(stillDue)}</p>
-//                         <p className="text-xs text-red-500 mt-0.5">Remaining in this schedule</p>
+//                         <p className="text-xs text-red-500 mt-0.5">Remaining in this {isStage ? 'stage' : 'schedule'}</p>
 //                       </div>
 //                       <div className={`px-4 py-3 ${bookingSurplus > 0 ? 'bg-teal-50' : ''}`}>
 //                         <p className="text-xs text-teal-600 uppercase tracking-wide mb-1 flex items-center gap-1"><TrendingUp size={10} /> Booking Surplus</p>
@@ -1439,7 +1466,7 @@
 //                   </>
 //                 )}
 
-//                 {/* ✅ NEW - CANCELLED FIELDS */}
+//                 {/* CANCELLED FIELDS */}
 //                 {!isCRM && isCancelledStatus(actionForm.status) && (
 //                   <>
 //                     <FormField label="Cancellation Date" required>
@@ -1527,6 +1554,12 @@
 
 
 
+
+
+
+
+
+
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Calendar, Search, AlertCircle,
@@ -1574,6 +1607,25 @@ const StatPill = ({ label, value, color }) => {
     <div className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 ${colors[color]}`}>
       <span className="opacity-70">{label}</span>
       <span className="text-lg font-black">{value}</span>
+    </div>
+  );
+};
+
+/* ✅ NEW: Filter summary box */
+const SummaryCard = ({ label, value, sub, color }) => {
+  const colors = {
+    slate: 'bg-slate-50 border-slate-200 text-slate-800',
+    green: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+    amber: 'bg-amber-50 border-amber-200 text-amber-700',
+    blue: 'bg-blue-50 border-blue-200 text-blue-700',
+    violet: 'bg-violet-50 border-violet-200 text-violet-700',
+    red: 'bg-red-50 border-red-200 text-red-700',
+  };
+  return (
+    <div className={`px-4 py-3 rounded-xl border ${colors[color]}`}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">{label}</p>
+      <p className="text-lg font-black mt-0.5">{value}</p>
+      {sub && <p className="text-[11px] opacity-70 mt-0.5">{sub}</p>}
     </div>
   );
 };
@@ -1745,6 +1797,27 @@ const SchedulePayment = () => {
     return d < today;
   };
 
+  // ✅ FIX: "DD/MM/YYYY HH:mm:ss" ya "DD/MM/YYYY" → milliseconds
+  // (pehle new Date("30/05/2026 ...") Invalid Date deta tha, isliye sort kaam nahi karta tha)
+  const parseDateTime = (str) => {
+    if (!str) return 0;
+    const s = String(str).trim();
+    const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) {
+      const [, dd, mm, yyyy, hh = 0, mi = 0, ss = 0] = m;
+      return new Date(+yyyy, +mm - 1, +dd, +hh, +mi, +ss).getTime();
+    }
+    const d = parseToDate(s);
+    return d ? d.getTime() : 0;
+  };
+
+  // ✅ FIX: Follow-ups sabse nayi pehle. Same time ho to sheet me neeche wali (baad me daali) pehle
+  const sortFollowUpsLatestFirst = (list = []) =>
+    (list || [])
+      .map((fu, idx) => ({ fu, idx, t: parseDateTime(fu.timestamp) || parseDateTime(fu.dateOfFollowup) }))
+      .sort((a, b) => (b.t - a.t) || (b.idx - a.idx))
+      .map(x => x.fu);
+
   const isRefundPayment = (pay) => {
     const s = (pay?.status || '').toLowerCase().trim();
     const sAC = (pay?.statusAC || '').toLowerCase().trim();
@@ -1775,53 +1848,31 @@ const SchedulePayment = () => {
     return 0;
   };
 
+  // ✅ FIX: sahi "latest" follow-up + next date getScheduleNextDate se
   const getLatestFollowUpInfo = (schedule) => {
-    if (!schedule?.followUpHistory?.length) return { nextDate: schedule?.FollowUp || '—', count: '—', lastRemark: '—', lastStatus: '—' };
-    const sorted = [...schedule.followUpHistory].sort((a, b) => new Date(b.timestamp || b.dateOfFollowup || 0) - new Date(a.timestamp || a.dateOfFollowup || 0));
+    const sorted = sortFollowUpsLatestFirst(schedule?.followUpHistory);
     const latest = sorted[0];
-    return { nextDate: latest.nextDateOfFollowup || schedule.FollowUp || '—', count: latest.followupCount || schedule.followUpHistory.length || '—', lastRemark: latest.remark || '—', lastStatus: latest.status || '—' };
+    return {
+      nextDate: getScheduleNextDate(schedule) || '—',
+      count: latest?.followupCount || sorted.length || '—',
+      lastRemark: latest?.remark || '—',
+      lastStatus: latest?.status || '—',
+    };
   };
 
+  // ✅ FIX: sirf ADHURE schedules dekho, unme jiski next date sabse pehle hai wo dikhao
   const getNextFollowUpForBooking = (booking) => {
-    let nextDate = '—'; let count = '—';
-    for (const schedule of booking.schedules) {
-      if (schedule.previousPayments?.length > 0) {
-        const sortedPayments = [...schedule.previousPayments].sort((a, b) => {
-          const dateA = parseToDate(a.previousReceviedAmountDate)?.getTime() || new Date(a.timestamp || 0).getTime();
-          const dateB = parseToDate(b.previousReceviedAmountDate)?.getTime() || new Date(b.timestamp || 0).getTime();
-          return dateB - dateA;
-        });
-        for (const payment of sortedPayments) {
-          for (const field of ['NextDate', 'nextDate', 'next_date', 'nextFollowupDate']) {
-            if (payment[field] && payment[field] !== '—' && payment[field] !== '-' && payment[field] !== '') {
-              const fd = formatDate(payment[field], true);
-              if (fd && fd !== '—') { nextDate = fd; count = sortedPayments.length; break; }
-            }
-          }
-          if (nextDate !== '—') break;
-        }
-      }
-      if (nextDate !== '—') break;
-      if (schedule.followUpHistory?.length > 0) {
-        const sorted = [...schedule.followUpHistory].sort((a, b) => new Date(b.timestamp || b.dateOfFollowup || 0) - new Date(a.timestamp || a.dateOfFollowup || 0));
-        for (const fu of sorted) {
-          if (fu.nextDateOfFollowup && fu.nextDateOfFollowup !== '—' && fu.nextDateOfFollowup !== '-' && fu.nextDateOfFollowup !== '') {
-            const fd = formatDate(fu.nextDateOfFollowup, true);
-            if (fd && fd !== '—') { nextDate = fd; count = fu.followupCount || sorted.length; break; }
-          }
-        }
-      }
-      if (nextDate !== '—') break;
-      for (const field of ['NextDate', 'nextDate', 'nextDateOfFollowup', 'next_date', 'nextFollowupDate']) {
-        const v = schedule[field];
-        if (v && v !== '—' && v !== '-' && v !== '' && String(v).toUpperCase() !== 'Y' && String(v).toUpperCase() !== 'N') {
-          const fd = formatDate(v, true);
-          if (fd && fd !== '—') { nextDate = fd; break; }
-        }
-      }
-      if (nextDate !== '—') break;
+    const balanceMap = getScheduleBalancesWithSpillover(booking);
+    let best = null;
+    for (const sch of booking.schedules) {
+      const info = balanceMap.get(getScheduleKey(sch));
+      const isPending = info ? !info.isComplete : getScheduleBalance(sch) > 0;
+      if (!isPending) continue;
+      const nd = getScheduleNextDate(sch);
+      const d = parseToDate(nd);
+      if (d && (!best || d < best.d)) best = { d, nextDate: nd, count: sch.followUpHistory?.length || '—' };
     }
-    return { nextDate, count };
+    return best ? { nextDate: best.nextDate, count: best.count } : { nextDate: '—', count: '—' };
   };
 
   const getScheduleTotalReceived = (sch) =>
@@ -1909,39 +1960,22 @@ const SchedulePayment = () => {
     return Math.max(0, agrValue - netReceived);
   };
 
+  // ✅ FIX: Payment sheet + Scoring sheet dono me se jo entry SABSE NAYI hai, uski next date
   const getScheduleNextDate = (sch) => {
-    if (sch.previousPayments?.length > 0) {
-      const sorted = [...sch.previousPayments].sort((a, b) => {
-        const dA = parseToDate(a.previousReceviedAmountDate)?.getTime() || new Date(a.timestamp || 0).getTime();
-        const dB = parseToDate(b.previousReceviedAmountDate)?.getTime() || new Date(b.timestamp || 0).getTime();
-        return dB - dA;
-      });
-      for (const pay of sorted) {
-        for (const field of ['NextDate', 'nextDate', 'next_date', 'nextFollowupDate']) {
-          if (pay[field] && pay[field] !== '—' && pay[field] !== '-' && pay[field] !== '') {
-            const fd = formatDate(pay[field], true);
-            if (fd && fd !== '—') return fd;
-          }
-        }
-      }
-    }
-    if (sch.followUpHistory?.length > 0) {
-      const sorted = [...sch.followUpHistory].sort((a, b) => new Date(b.timestamp || b.dateOfFollowup || 0) - new Date(a.timestamp || a.dateOfFollowup || 0));
-      for (const fu of sorted) {
-        if (fu.nextDateOfFollowup && fu.nextDateOfFollowup !== '—' && fu.nextDateOfFollowup !== '-' && fu.nextDateOfFollowup !== '') {
-          const fd = formatDate(fu.nextDateOfFollowup, true);
-          if (fd && fd !== '—') return fd;
-        }
-      }
-    }
-    for (const field of ['NextDate', 'nextDate', 'nextDateOfFollowup', 'next_date', 'nextFollowupDate']) {
-      const v = sch[field];
-      if (v && v !== '—' && v !== '-' && v !== '' && String(v).toUpperCase() !== 'Y' && String(v).toUpperCase() !== 'N') {
-        const fd = formatDate(v, true);
-        if (fd && fd !== '—') return fd;
-      }
-    }
-    return null;
+    const candidates = [];
+    (sch.previousPayments || []).forEach((pay, idx) => {
+      const fd = formatDate(pay.NextDate, true);
+      if (fd !== '—' && parseToDate(fd))
+        candidates.push({ date: fd, t: parseDateTime(pay.previousReceviedAmountDate), src: 0, idx });
+    });
+    (sch.followUpHistory || []).forEach((fu, idx) => {
+      const fd = formatDate(fu.nextDateOfFollowup, true);
+      if (fd !== '—' && parseToDate(fd))
+        candidates.push({ date: fd, t: parseDateTime(fu.timestamp) || parseDateTime(fu.dateOfFollowup), src: 1, idx });
+    });
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => (b.t - a.t) || (b.src - a.src) || (b.idx - a.idx));
+    return candidates[0].date;
   };
 
   const isScheduleOverdueCheck = (sch, isComplete) => {
@@ -2043,14 +2077,13 @@ const SchedulePayment = () => {
     return [...set].sort();
   }, [groupedBookings]);
 
+  // ✅ FIX: sirf "From" dalne par Invalid Date wali problem hatayi
   const isDateInRange = (dateStr, from, to) => {
     const target = parseToDate(dateStr);
     if (!target) return false;
-    if (!from && !to) return true;
-    const start = from ? new Date(from) : new Date(0);
-    const end = to ? new Date(to) : new Date(8640000000000000);
-    start.setHours(0, 0, 0, 0); end.setHours(23, 59, 59, 999);
-    return target >= start && target <= end;
+    if (from) { const s = parseToDate(from); if (s && target < s) return false; }
+    if (to) { const e = parseToDate(to); if (e) { e.setHours(23, 59, 59, 999); if (target > e) return false; } }
+    return true;
   };
 
   const overdueCount = useMemo(() => groupedBookings.filter(b => isBookingOverdue(b)).length, [groupedBookings]);
@@ -2063,14 +2096,17 @@ const SchedulePayment = () => {
     }
     if (filterProject) result = result.filter(b => b.Project === filterProject);
     if (filterOverdue) result = result.filter(b => isBookingOverdue(b));
+    // ✅ FIX: Date filter sirf ADHURE schedules par — follow-up next date ho to wo, warna Planned date
     if (fromDate || toDate) {
       result = result.filter(booking => {
-        const hasMatchingSchedule = booking.schedules.some(sch => {
-          const plannedMatch = !isStageSchedule(sch) && isDateInRange(formatDate(sch.Planned), fromDate, toDate);
-          const fuInfo = getLatestFollowUpInfo(sch);
-          return plannedMatch || isDateInRange(fuInfo.nextDate, fromDate, toDate);
+        const balanceMap = getScheduleBalancesWithSpillover(booking);
+        return booking.schedules.some(sch => {
+          const info = balanceMap.get(getScheduleKey(sch));
+          const isPending = info ? !info.isComplete : getScheduleBalance(sch) > 0;
+          if (!isPending) return false;
+          const effDate = getScheduleNextDate(sch) || (isStageSchedule(sch) ? null : formatDate(sch.Planned));
+          return isDateInRange(effDate, fromDate, toDate);
         });
-        return hasMatchingSchedule || isDateInRange(getNextFollowUpForBooking(booking).nextDate, fromDate, toDate);
       });
     }
     return result;
@@ -2078,6 +2114,16 @@ const SchedulePayment = () => {
 
   const filteredOverdueAmount = useMemo(() => filteredBookings.reduce((sum, b) => sum + getBookingOverdueDue(b), 0), [filteredBookings]);
   const filteredTotalReceived = useMemo(() => filteredBookings.reduce((sum, b) => sum + getNetReceived(b), 0), [filteredBookings]);
+
+  // ✅ NEW: Filter ke hisab se summary boxes
+  const filteredSummary = useMemo(() => {
+    let agrValue = 0, balance = 0;
+    filteredBookings.forEach(b => {
+      agrValue += stripNum(b.agreementValue);
+      balance += getBookingBalanceDue(b);
+    });
+    return { agrValue, balance };
+  }, [filteredBookings]);
 
   const totalPages = Math.ceil(filteredBookings.length / rowsPerPage);
   const paginatedBookings = filteredBookings.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
@@ -2325,18 +2371,13 @@ const SchedulePayment = () => {
               )}
             </div>
           </div>
-          <div className="mt-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <p className="text-xs text-slate-500">Showing <strong className="text-slate-700">{filteredBookings.length}</strong> of <strong>{groupedBookings.length}</strong> bookings</p>
-            <div className="flex flex-wrap gap-2">
-              <div className="px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
-                <span className="opacity-70">Filtered Overdue Total</span>
-                <span className="text-lg font-black">{formatCurrencyShort(filteredOverdueAmount)}</span>
-              </div>
-              <div className="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
-                <span className="opacity-70">Filtered Total Received</span>
-                <span className="text-lg font-black">{formatCurrencyShort(filteredTotalReceived)}</span>
-              </div>
-            </div>
+          <p className="mt-3 text-xs text-slate-500">Showing <strong className="text-slate-700">{filteredBookings.length}</strong> of <strong>{groupedBookings.length}</strong> bookings</p>
+          {/* ✅ NEW: Filter ke hisab se summary */}
+          <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3">
+            <SummaryCard color="slate" label="Total Agr. Value" value={formatCurrencyShort(filteredSummary.agrValue)} sub="Sab filtered bookings" />
+            <SummaryCard color="green" label="Total Received" value={formatCurrencyShort(filteredTotalReceived)} sub="Net (refund minus)" />
+            <SummaryCard color="amber" label="Balance (Agr − Received)" value={formatCurrencyShort(filteredSummary.balance)} sub="Poora bacha hua" />
+            <SummaryCard color="red" label="Overdue (Today)" value={formatCurrencyShort(filteredOverdueAmount)} sub="Follow-up date bhi nikal gayi" />
           </div>
         </div>
 
@@ -2518,12 +2559,8 @@ const SchedulePayment = () => {
               const totalScheduleAmount = selectedBooking.schedules.reduce((sum, sch) => {
                 const info = localBalanceMap.get(getScheduleKey(sch));
                 const balance = info ? info.balance : getScheduleBalance(sch);
-                // ✅ Date schedule: planned date nikal gayi ho; Stage: overdue check se
-                const isOverdueSchedule = balance > 0 && (
-                  isStageSchedule(sch)
-                    ? isScheduleOverdueCheck(sch, false)
-                    : isOverdue(sch.Planned)
-                );
+                // ✅ FIX: table wala hi overdue rule (follow-up date bhi dekhta hai)
+                const isOverdueSchedule = balance > 0 && isScheduleOverdueCheck(sch, false);
                 return isOverdueSchedule ? sum + stripNum(sch.Amount) : sum;
               }, 0);
 
@@ -2608,7 +2645,8 @@ const SchedulePayment = () => {
                   const isScheduleOverdue = isScheduleOverdueCheck(sch, isComplete);
                   const hasPrev = sch.previousPayments?.length > 0;
                   const hasFU = sch.followUpHistory?.length > 0;
-                  const sortedFU = hasFU ? [...sch.followUpHistory].sort((a, b) => new Date(b.timestamp || b.dateOfFollowup || 0) - new Date(a.timestamp || a.dateOfFollowup || 0)) : [];
+                  // ✅ FIX: sahi sort (DD/MM/YYYY timestamp)
+                  const sortedFU = hasFU ? sortFollowUpsLatestFirst(sch.followUpHistory) : [];
                   const fuInfo = getLatestFollowUpInfo(sch);
 
                   return (
