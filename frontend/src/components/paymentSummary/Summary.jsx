@@ -645,6 +645,7 @@ const Outstanding = ({ isDarkMode }) => {
   } = useGetOutstandingQuery();
 
   const [filters, setFilters] = useState({
+    companyNames: [],
     siteNames: [],
     vendorNames: [],
     expHeads: [],
@@ -667,6 +668,7 @@ const Outstanding = ({ isDarkMode }) => {
       date: item.date || "—",
       billDate: item.billDate || "—",
       billPDF: item.billPDF || "",
+      companyName: (item.companyName || "—").toString().trim(),
       siteName: (item.siteName || "—").toString().trim(),
       vendorName: (item.vendorName || "—").toString().trim(),
       billNo: (item.billNo || "—").toString().trim(),
@@ -679,6 +681,10 @@ const Outstanding = ({ isDarkMode }) => {
 
   const filteredData = useMemo(() => {
     let data = [...rawData];
+    if (filters.companyNames.length > 0 && !filters.companyNames.includes("All"))
+      data = data.filter((t) =>
+        matchesIgnoreCase(t.companyName, filters.companyNames)
+      );
     if (filters.siteNames.length > 0 && !filters.siteNames.includes("All"))
       data = data.filter((t) =>
         matchesIgnoreCase(t.siteName, filters.siteNames)
@@ -697,10 +703,17 @@ const Outstanding = ({ isDarkMode }) => {
   }, [rawData, filters]);
 
   const filterOptions = useMemo(() => {
-    const allSiteNames = getUniqueIgnoreCase(
-      rawData.map((t) => t.siteName).filter((s) => s && s !== "—")
+    const allCompanyNames = getUniqueIgnoreCase(
+      rawData.map((t) => t.companyName).filter((c) => c && c !== "—")
     );
     let current = [...rawData];
+    if (filters.companyNames.length > 0 && !filters.companyNames.includes("All"))
+      current = current.filter((t) =>
+        matchesIgnoreCase(t.companyName, filters.companyNames)
+      );
+    const allSiteNames = getUniqueIgnoreCase(
+      current.map((t) => t.siteName).filter((s) => s && s !== "—")
+    );
     if (filters.siteNames.length > 0 && !filters.siteNames.includes("All"))
       current = current.filter((t) =>
         matchesIgnoreCase(t.siteName, filters.siteNames)
@@ -723,17 +736,19 @@ const Outstanding = ({ isDarkMode }) => {
       current.map((t) => t.billNo).filter((b) => b && b !== "—")
     );
     return {
+      companyNames: ["All", ...allCompanyNames],
       siteNames: ["All", ...allSiteNames],
       vendorNames: ["All", ...vendors],
       expHeads: ["All", ...heads],
       billNos: ["All", ...billNumbers],
     };
-  }, [rawData, filters.siteNames, filters.vendorNames, filters.expHeads]);
+  }, [rawData, filters.companyNames, filters.siteNames, filters.vendorNames, filters.expHeads]);
 
   const totalOutstanding = filteredData.reduce((sum, t) => sum + t.balance, 0);
   const totalNet = filteredData.reduce((sum, t) => sum + t.netAmount, 0);
   const totalPaid = filteredData.reduce((sum, t) => sum + t.paidAmount, 0);
   const activeFiltersCount =
+    filters.companyNames.length +
     filters.siteNames.length +
     filters.vendorNames.length +
     filters.expHeads.length +
@@ -812,6 +827,7 @@ const Outstanding = ({ isDarkMode }) => {
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
               {[
+                ["Company", hoveredItem.companyName],
                 ["Date", hoveredItem.date],
                 ["Bill Date", hoveredItem.billDate],
                 ["Vendor / Party", hoveredItem.vendorName],
@@ -962,6 +978,7 @@ const Outstanding = ({ isDarkMode }) => {
             <button
               onClick={() =>
                 setFilters({
+                  companyNames: [],
                   siteNames: [],
                   vendorNames: [],
                   expHeads: [],
@@ -979,12 +996,22 @@ const Outstanding = ({ isDarkMode }) => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 lg:gap-6">
+          <MultiSelectFilter
+            label="Company Name"
+            value={filters.companyNames}
+            onChange={(vals) =>
+              setFilters({ companyNames: vals, siteNames: [], vendorNames: [], expHeads: [], billNos: [] })
+            }
+            options={filterOptions.companyNames}
+            placeholder="Search & select companies..."
+            isDarkMode={isDarkMode}
+          />
           <MultiSelectFilter
             label="Site Name"
             value={filters.siteNames}
             onChange={(vals) =>
-              setFilters({ siteNames: vals, vendorNames: [], expHeads: [], billNos: [] })
+              setFilters((p) => ({ ...p, siteNames: vals, vendorNames: [], expHeads: [], billNos: [] }))
             }
             options={filterOptions.siteNames}
             placeholder="Search & select sites..."
@@ -1064,7 +1091,7 @@ const Outstanding = ({ isDarkMode }) => {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1400px]">
+              <table className="w-full min-w-[1560px]">
                 <thead
                   className={
                     isDarkMode ? "bg-gray-800/40" : "bg-gray-100/80"
@@ -1072,14 +1099,14 @@ const Outstanding = ({ isDarkMode }) => {
                 >
                   <tr>
                     {[
-                      "Date","Site","Vendor","Exp. Head",
+                      "Date","Company","Site","Vendor","Exp. Head",
                       "Bill No","Bill Date","Bill PDF",
                       "Net Amt","Paid","Balance",
                     ].map((col, i) => (
                       <th
                         key={col}
                         className={`px-5 py-4 text-xs font-semibold uppercase tracking-wider ${
-                          i >= 7 ? "text-right" : "text-left"
+                          i >= 8 ? "text-right" : "text-left"
                         } ${isDarkMode ? "text-gray-400" : "text-gray-600"}`}
                       >
                         {col}
@@ -1123,6 +1150,7 @@ const Outstanding = ({ isDarkMode }) => {
                       }}
                     >
                       <td className={`px-5 py-4 text-sm ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>{item.date}</td>
+                      <td title={item.companyName} className={`px-5 py-4 text-sm font-medium max-w-[180px] truncate ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>{item.companyName}</td>
                       <td title={item.siteName} className={`px-5 py-4 text-sm font-medium max-w-[180px] truncate ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>{item.siteName}</td>
                       <td title={item.vendorName} className={`px-5 py-4 text-sm font-medium max-w-[180px] truncate ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>{item.vendorName}</td>
                       <td title={item.expHead} className={`px-5 py-4 text-sm max-w-[140px] truncate ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}>{item.expHead}</td>

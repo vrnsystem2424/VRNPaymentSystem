@@ -132,7 +132,7 @@ router.get("/outStanding", async (req, res) => {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: SummarySheetId,
-      range: "'Out Standing Data'!A3:K", // ← A to K (11 columns)
+      range: "'Out Standing Data'!A3:L", // ← A to L (12 columns)
       valueRenderOption: "FORMATTED_VALUE",
     });
 
@@ -168,6 +168,7 @@ router.get("/outStanding", async (req, res) => {
         netAmount:  row[8]  || "0.00",  // I - Net Amount
         paidAmount: row[9]  || "0.00",  // J - Paid Amount
         balance:    row[10] || "0.00",  // K - Balance
+        companyName: row[11] || "",     // L - Company Name
       }))
       .reverse();
 
