@@ -784,7 +784,6 @@ import {
   useGetBookingProjectsQuery,
   useGetBookingUnitDataQuery,
   useGetBookingChannelPartnersQuery,
-  useGetBookingMilestonesQuery,
   useGetCommissionPreviewMutation,
   useSubmitBookingMutation,
 } from '../../features/SchedulePayment/BookingFormSlice';
@@ -806,6 +805,24 @@ function useDebounced(value, ms = 350) {
   }, [value, ms]);
   return v;
 }
+
+/* Milestone choices for the payment plan: Schedule rows also accept typed text, Stage rows do not */
+const MILESTONES = {
+  Schedule: [
+    'At the time of Booking',
+    'Within 15 days from the date of booking',
+    'Within 45 days from the date of booking',
+  ],
+  Stage: [
+    'At the time of Foundation work',
+    'At the time of 1st Slab',
+    'At the time of 2nd Slab',
+    'At the time of Plaster work',
+    'At the time of Flooring work',
+    'At the time of Completion',
+    'Other charges (INR) – Water, Electrification, etc.',
+  ],
+};
 
 const emptyApplicant = {
   applicantName: '',
@@ -969,7 +986,6 @@ const BookingForm = () => {
   const { data: unitData, isFetching: unitFetching, isError: unitError } =
     useGetBookingUnitDataQuery(unitArgs, { skip: !unitArgs.project });
 
-  const { data: milestones = [] } = useGetBookingMilestonesQuery(project, { skip: !project });
 
   const isCP = soldThrough === 'Channel Partner';
   const { data: partners = [] } = useGetBookingChannelPartnersQuery(undefined, { skip: !isCP });
@@ -1718,8 +1734,8 @@ const BookingForm = () => {
             <span className="font-bold"> Stage:</span> Linked to construction milestones (%). All percentages calculate against the Agreement Value.
           </div>
 
-          <datalist id="bf-milestones">
-            {milestones.map((m) => (
+          <datalist id="bf-schedule-milestones">
+            {MILESTONES.Schedule.map((m) => (
               <option key={m} value={m} />
             ))}
           </datalist>
@@ -1762,7 +1778,9 @@ const BookingForm = () => {
                       onChange={(e) =>
                         updatePayment(
                           i,
-                          e.target.value === 'Stage' ? { type: 'Stage', date: '', amount: '' } : { type: 'Schedule' }
+                          e.target.value === 'Stage'
+                            ? { type: 'Stage', milestone: '', date: '', amount: '' }
+                            : { type: 'Schedule', milestone: '' }
                         )
                       }
                     >
@@ -1770,13 +1788,30 @@ const BookingForm = () => {
                       <option value="Stage">Stage {isStage ? `#${typeNo}` : ''}</option>
                     </select>
 
-                    <input
-                      list="bf-milestones"
-                      className={inputCls}
-                      value={r.milestone}
-                      placeholder="e.g. Foundation / 1st Slab"
-                      onChange={(e) => updatePayment(i, { milestone: e.target.value })}
-                    />
+                    {isStage ? (
+                      <select
+                        className={inputCls}
+                        value={r.milestone}
+                        title={r.milestone}
+                        onChange={(e) => updatePayment(i, { milestone: e.target.value })}
+                      >
+                        <option value="">Select milestone</option>
+                        {MILESTONES.Stage.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        list="bf-schedule-milestones"
+                        className={inputCls}
+                        value={r.milestone}
+                        title={r.milestone}
+                        placeholder="Select or type"
+                        onChange={(e) => updatePayment(i, { milestone: e.target.value })}
+                      />
+                    )}
 
                     {isStage ? (
                       <div className="px-3.5 py-2.5 text-xs font-bold text-amber-700 bg-amber-100/60 rounded-xl text-center">
